@@ -41,3 +41,8 @@ YUNCHAO_DIAG_OUT=/root/autodl-tmp/my-diag YUNCHAO_WORKERS=32 bash bootstrap.sh -
 - 本仓库只含诊断所需文件，不是本地完整项目的研究档案；`docs/r1-*.md`、`checkpoints/` 大档案不在这里。
 - AutoDL 普通容器实例的创建接口**没有**“从 GitHub 仓库”或 `start_command` 字段；因此 GitHub 拉取是在实例启动后的 JupyterLab 终端里用上面的命令完成。`tools/autodl-cpu-sniper` 的 v2 抢机脚本会在抢到后给出「复制实例初始化命令」按钮，复制内容就是上面的拉取 + 运行命令。
 - 通过 `git clone` 得到的 `.git` 会让诊断摘要记录本仓库 commit；不需要额外配置。
+
+## 本仓库内的抢机脚本
+
+`tools/autodl-cpu-sniper/autodl-cpu-sniper.user.js` 是 v2.0.0 算力市场直创脚本的副本（与本地项目同步）。把它安装进 Violentmonkey 后，在 https://www.autodl.com/create 运行；抢到后按钮会复制本仓库的初始化命令。
+
