@@ -46,3 +46,11 @@ YUNCHAO_DIAG_OUT=/root/autodl-tmp/my-diag YUNCHAO_WORKERS=32 bash bootstrap.sh -
 
 `tools/autodl-cpu-sniper/autodl-cpu-sniper.user.js` 是 v2.0.0 算力市场直创脚本的副本（与本地项目同步）。把它安装进 Violentmonkey 后，在 https://www.autodl.com/create 运行；抢到后按钮会复制本仓库的初始化命令。
 
+
+
+## 动作打分结构试点（2026-12-20）
+
+- 新冻结协议：`experiments/r1-action-scoring-pilot-v1.json`；8 runs（两臂×四块）各96×48局。
+- `weights/full/` 的两个强父代带 Adam（继承父优化器必需）；其余评估/对手权重在 `weights/model-only/`。
+- 训练由 `scripts/r1_action_scoring_driver.py --repo <repo> --exp <证据目录> --concurrency 2` 驱动；评估见 `scripts/r1_action_scoring_make_eval.py` 和 `scripts/r1_coevo_stress.py`。
+- 这些是研究试验说明；默认模型/规则/UI 不变。

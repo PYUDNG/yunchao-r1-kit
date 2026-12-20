@@ -28,6 +28,15 @@ class ModelConfig:
     action_dim: int = ACTION_DIM
     feature_version: int = FEATURE_VERSION
     separate_value_encoder: bool = False
+    action_scoring: str = "bilinear"
+    interaction_hidden: int = 128
+    capacity_rank: int = 26
+
+    def __post_init__(self) -> None:
+        if self.action_scoring not in {"bilinear", "interaction_mlp", "rank_control"}:
+            raise ValueError(f"未知动作打分结构：{self.action_scoring!r}")
+        if self.interaction_hidden < 1 or self.capacity_rank < 1:
+            raise ValueError("动作打分扩展的隐藏维数和秩必须为正")
 
 
 class PolicyValueNet(nn.Module):
@@ -61,6 +70,34 @@ class PolicyValueNet(nn.Module):
             )
         else:
             self.value_trunk = None
+        # Experimental action scorers are appended after every original module
+        # so old parameter order and old optimizer state indices stay intact.
+        self.interaction_mlp: nn.Sequential | None = None
+        self.extra_action_trunk: nn.Sequential | None = None
+        self.extra_action_weights: nn.Linear | None = None
+        if config.action_scoring == "interaction_mlp":
+            self.interaction_mlp = nn.Sequential(
+                nn.Linear(64, config.interaction_hidden),
+                nn.ReLU(),
+                nn.Linear(config.interaction_hidden, 1),
+            )
+            # A zero-initialised residual output starts numerically identical
+            # to the parent's bilinear scorer.
+            nn.init.zeros_(self.interaction_mlp[-1].weight)
+            nn.init.zeros_(self.interaction_mlp[-1].bias)
+        elif config.action_scoring == "rank_control":
+            rank = config.capacity_rank
+            self.extra_action_trunk = nn.Sequential(
+                nn.Linear(config.action_feature_dim, rank),
+                nn.ReLU(),
+                nn.Linear(rank, rank),
+                nn.ReLU(),
+            )
+            self.extra_action_weights = nn.Linear(config.hidden_dim, rank)
+            # The added rank is active only through training: initial logits
+            # remain exactly the parent's because its state projection is zero.
+            nn.init.zeros_(self.extra_action_weights.weight)
+            nn.init.zeros_(self.extra_action_weights.bias)
 
     def forward(
         self,
@@ -71,6 +108,16 @@ class PolicyValueNet(nn.Module):
         weights = self.action_weights(hidden)
         action_embedding = self.action_trunk(action_features)
         logits = torch.einsum("bk,bak->ba", weights, action_embedding)
+        if self.interaction_mlp is not None:
+            state_tokens = weights.unsqueeze(1).expand(
+                -1, action_embedding.shape[1], -1
+            )
+            interaction_input = torch.cat((state_tokens, action_embedding), dim=-1)
+            logits = logits + self.interaction_mlp(interaction_input).squeeze(-1)
+        elif self.extra_action_trunk is not None and self.extra_action_weights is not None:
+            extra_weights = self.extra_action_weights(hidden)
+            extra_embedding = self.extra_action_trunk(action_features)
+            logits = logits + torch.einsum("bk,bak->ba", extra_weights, extra_embedding)
         value_hidden = self.value_trunk(observations) if self.value_trunk is not None else hidden
         return logits, self.value(value_hidden).squeeze(-1)
 
@@ -183,6 +230,50 @@ def upgrade_model_to_separate_value_encoder(
     return separated, separated_config, True
 
 
+def upgrade_model_to_action_scoring(
+    model: PolicyValueNet,
+    config: ModelConfig,
+    *,
+    action_scoring: str,
+) -> tuple[PolicyValueNet, ModelConfig, bool]:
+    """Appends an experimental action scorer while preserving parent outputs.
+
+    The original action branch, state trunk and value head keep their shapes
+    and parameter order.  New parameters are appended after all parent
+    parameters.  Both experimental variants are zero-output at construction:
+    the interaction MLP has a zero final layer and the rank-control branch has
+    a zero state projection.  Thus a parent checkpoint continues from exactly
+    the same logits and state values before its first optimisation step.
+    """
+
+    if action_scoring not in {"interaction_mlp", "rank_control"}:
+        raise ValueError(f"不支持的动作打分升级：{action_scoring!r}")
+    if config.separate_value_encoder:
+        raise ValueError("动作打分扩展实验不叠加独立价值编码器")
+    if config.action_scoring == action_scoring:
+        return model, config, False
+    if config.action_scoring != "bilinear":
+        raise ValueError(f"已启用 {config.action_scoring}，不能再升级到 {action_scoring}")
+    upgraded_config = replace(config, action_scoring=action_scoring)
+    was_training = model.training
+    cpu_rng_state = torch.get_rng_state()
+    try:
+        upgraded = PolicyValueNet(upgraded_config)
+    finally:
+        torch.set_rng_state(cpu_rng_state)
+    old_state = model.state_dict()
+    new_state = upgraded.state_dict()
+    for key, tensor in old_state.items():
+        if key not in new_state:
+            raise ValueError(f"升级动作打分结构时找不到父权重 {key}")
+        if new_state[key].shape != tensor.shape:
+            raise ValueError(f"升级动作打分结构时父权重形状不一致：{key}")
+        new_state[key] = tensor.detach().clone()
+    upgraded.load_state_dict(new_state)
+    upgraded.train(was_training)
+    return upgraded, upgraded_config, True
+
+
 def seed_separated_value_encoder_optimizer_state(
     optimizer: torch.optim.Optimizer,
     model: PolicyValueNet,
@@ -249,6 +340,49 @@ def restore_separated_value_encoder_optimizer_state(
         optimizer, patched_payload, learning_rate=learning_rate, device=device
     )
     seed_separated_value_encoder_optimizer_state(optimizer, model)
+
+
+def restore_appended_parameter_optimizer_state(
+    optimizer: torch.optim.Optimizer,
+    payload: dict[str, Any],
+    *,
+    added_parameter_tensors: int,
+    learning_rate: float,
+    device: torch.device | None = None,
+) -> None:
+    """Restores parent Adam state after appending new action-scorer parameters.
+
+    Saved optimizer parameter IDs cover only the parent parameters.  The new
+    parameters are appended last, so the saved IDs keep their meaning and the
+    current optimizer's trailing IDs are appended to the saved parameter list.
+    New parameters receive empty Adam state, which PyTorch initialises on their
+    first gradient step; all parent moments are restored unchanged.
+    """
+
+    source_optimizer = payload.get("optimizer")
+    if not isinstance(source_optimizer, dict):
+        raise ValueError("检查点缺少父优化器状态")
+    if added_parameter_tensors < 1:
+        raise ValueError("新增参数张量数量必须为正")
+    patched_optimizer = copy.deepcopy(source_optimizer)
+    saved_groups = patched_optimizer.get("param_groups", [])
+    current_groups = optimizer.param_groups
+    if len(saved_groups) != len(current_groups):
+        raise ValueError("父优化器参数组数量与扩展后模型不一致")
+    for saved_group, current_group in zip(saved_groups, current_groups):
+        saved_ids = list(saved_group["params"])
+        extra = len(current_group["params"]) - len(saved_ids)
+        if extra != added_parameter_tensors:
+            raise ValueError(
+                "父优化器参数数量与新增动作打分参数不匹配："
+                f"需要 {added_parameter_tensors}，实际 {extra}"
+            )
+        saved_group["params"] = saved_ids + list(current_group["params"][len(saved_ids):])
+    patched_payload = dict(payload)
+    patched_payload["optimizer"] = patched_optimizer
+    restore_optimizer_state(
+        optimizer, patched_payload, learning_rate=learning_rate, device=device
+    )
 
 
 def model_from_checkpoint(payload: dict[str, Any]) -> tuple[PolicyValueNet, ModelConfig]:

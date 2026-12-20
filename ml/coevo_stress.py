@@ -33,6 +33,7 @@ PROTOCOL_KINDS = {
     "r1-coevolution-generation-trace-v1",
     "r1-coevolution-budget-pilot-v1",
     "r1-coevolution-gae-pilot-v1",
+    "r1-action-scoring-pilot-v1",
 }
 
 

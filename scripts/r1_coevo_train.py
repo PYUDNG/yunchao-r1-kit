@@ -25,8 +25,10 @@ from ml.model import (  # noqa: E402
     load_checkpoint,
     load_model,
     model_from_checkpoint,
+    restore_appended_parameter_optimizer_state,
     restore_optimizer_state,
     save_checkpoint,
+    upgrade_model_to_action_scoring,
 )
 from ml.parallel import PersistentRolloutPool  # noqa: E402
 from ml.ppo import ppo_update  # noqa: E402
@@ -70,6 +72,12 @@ def main() -> int:
     parser.add_argument("--epochs", type=int, default=3)
     parser.add_argument("--minibatch", type=int, default=256)
     parser.add_argument(
+        "--action-scoring",
+        choices=("bilinear", "interaction_mlp", "rank_control"),
+        default="bilinear",
+        help="动作打分结构：默认原32维双线性；实验臂为交互MLP或匹配容量的低秩对照",
+    )
+    parser.add_argument(
         "--gae-lambda",
         type=float,
         default=None,
@@ -112,6 +120,21 @@ def main() -> int:
         or config.hidden_dim != 256
     ):
         raise SystemExit(f"P1a只接受既有v5/2365/hidden256父模型：{config}")
+    upgraded_action_scoring = False
+    if args.action_scoring == "bilinear":
+        if config.action_scoring != "bilinear":
+            raise SystemExit(
+                f"父模型已使用 {config.action_scoring}；继续训练必须显式传同名的 --action-scoring"
+            )
+    elif config.action_scoring == "bilinear":
+        model, config, _ = upgrade_model_to_action_scoring(
+            model, config, action_scoring=args.action_scoring
+        )
+        upgraded_action_scoring = True
+    elif config.action_scoring != args.action_scoring:
+        raise SystemExit(
+            f"父模型动作打分结构为 {config.action_scoring}，与请求 {args.action_scoring} 不一致"
+        )
     model = model.to("cpu")
     old_metadata = dict(payload.get("metadata", {}))
     parent_metadata = {
@@ -123,13 +146,36 @@ def main() -> int:
     }
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate)
     restored_optimizer = "optimizer" in payload
+    added_action_tensors = sum(
+        1
+        for name, _ in model.named_parameters()
+        if name.startswith("interaction_mlp.")
+        or name.startswith("extra_action_trunk.")
+        or name.startswith("extra_action_weights.")
+    )
+    added_action_parameters = sum(
+        parameter.numel()
+        for name, parameter in model.named_parameters()
+        if name.startswith("interaction_mlp.")
+        or name.startswith("extra_action_trunk.")
+        or name.startswith("extra_action_weights.")
+    )
     if restored_optimizer:
-        restore_optimizer_state(
-            optimizer,
-            payload,
-            learning_rate=args.learning_rate,
-            device=torch.device("cpu"),
-        )
+        if upgraded_action_scoring:
+            restore_appended_parameter_optimizer_state(
+                optimizer,
+                payload,
+                added_parameter_tensors=added_action_tensors,
+                learning_rate=args.learning_rate,
+                device=torch.device("cpu"),
+            )
+        else:
+            restore_optimizer_state(
+                optimizer,
+                payload,
+                learning_rate=args.learning_rate,
+                device=torch.device("cpu"),
+            )
     opponent_models = []
     opponent_metadata = []
     for path in args.opponents:
@@ -172,6 +218,10 @@ def main() -> int:
             "feature_dim": config.input_dim,
             "hidden_dim": config.hidden_dim,
             "separate_value_encoder": config.separate_value_encoder,
+            "action_scoring": config.action_scoring,
+            "interaction_hidden": config.interaction_hidden,
+            "capacity_rank": config.capacity_rank,
+            "added_action_scoring_parameters": added_action_parameters,
             "lineage": args.lineage,
             "generation": args.generation,
             "seed": args.seed,

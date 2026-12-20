@@ -1,0 +1,477 @@
+{
+  "protocol": "r1-action-scoring-pilot-v1",
+  "status": "preregistered_before_new_training",
+  "recorded_date": "2026-12-20",
+  "purpose": "只检验一个机制问题：把32维低秩状态×行动点积换成共享状态×行动小MLP（以残差形式接到原分数上），在参数量匹配的容量对照之上是否产生可复现的策略生成信号。",
+  "user_authorization": "用户在读完 ADR-102 critic 校准报告后说“好，请继续”，授权按既定顺序进入下一主候选的动作打分结构预登记与训练；本轮注册后才启动，未授权晋级、切默认、改QD/门槛或自动开下一实验。",
+  "scope": {
+    "mechanism_pilot_only": true,
+    "promotion": false,
+    "default_change": false,
+    "qd_archive_change": false,
+    "independent_confirmation": false,
+    "uses_reused_development_opponents": true,
+    "automatic_next_experiment": false
+  },
+  "built_from": {
+    "scientific_review": "docs/r1-training-bottleneck-after-gae.md",
+    "critic_result": "docs/r1-coevo-critic-calibration.md",
+    "gae_pilot_protocol": "experiments/r1-coevolution-gae-pilot-v1.json",
+    "parents_and_opponents": "同 GAE 试点的四块父代/冻结对手；仅训练种子改为未用过的 20264001～20264004，避免复用旧训练随机种子。"
+  },
+  "hypothesis": {
+    "primary": "在强父代续训中，状态×行动非线性交互MLP相对参数量接近的低秩容量对照，应获得更好的生成器改进信号（同块配对策略名次分）。",
+    "alternative": "若容量对照与MLP表现一样或更好，就没有证据把收益归于非线性状态×行动交互结构，可能只是参数增加或噪声。",
+    "not_claimed": [
+      "不把训练回报、训练损失、熵或KL当质量证据",
+      "不以本试点宣称生成器已修好、模型更强或可晋级",
+      "不把不同种子的旧GAE mc读数当同块配对基线"
+    ]
+  },
+  "training": {
+    "feature_version": 5,
+    "input_dim": 2365,
+    "hidden_dim": 256,
+    "separate_value_encoder": false,
+    "restore_parent_adam": true,
+    "learning_rate": 0.0001,
+    "epochs": 3,
+    "minibatch": 256,
+    "temperature": 1.0,
+    "selfplay_fraction": 0.4,
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "events": [
+      "none",
+      "big_coming",
+      "polarization",
+      "big_gone",
+      "windfall",
+      "palette",
+      "valuable_one",
+      "foresee",
+      "april_fool"
+    ],
+    "clip_ratio": 0.2,
+    "value_coef": 0.5,
+    "entropy_coef": 0.01,
+    "max_grad_norm": 0.5,
+    "iterations": 96,
+    "games_per_iteration": 48,
+    "games_per_run": 4608,
+    "arms": [
+      "mlp",
+      "capacity"
+    ],
+    "parameter_note": "仅改动作打分结构：原状态主干/行动特征/价值头/PPO/奖励/对手/预算全不变；两新变体均从同一强父代恢复并保留父Adam的旧参数状态，新参数字段按PyTorch首次梯度自动初始化。MLP总参数690,754（+8,449），低秩容量对照690,729（+8,424），差25个参数。"
+  },
+  "variants": {
+    "mlp": {
+      "label": "状态×行动交互MLP",
+      "action_scoring": "interaction_mlp",
+      "interaction_hidden": 128,
+      "capacity_rank": 26,
+      "added_parameter_tensors": 4,
+      "added_parameters": 8449,
+      "total_parameters": 690754,
+      "definition": "原32维点积分数 + MLP([状态投影w(h) (32), 行动嵌入e(a) (32)])；MLP为64→128→ReLU→1的共享两层网络，最后一个线性层权重/偏置零初始化，使初始logits逐值等于父代；此后w(h)与e(a)同时接收原路径和新路径的梯度。"
+    },
+    "capacity": {
+      "label": "匹配容量低秩对照",
+      "action_scoring": "rank_control",
+      "interaction_hidden": 128,
+      "capacity_rank": 26,
+      "added_parameter_tensors": 5,
+      "added_parameters": 8424,
+      "total_parameters": 690729,
+      "definition": "保留原32维双线性打分，额外加一条独立26维低秩双线性分支（39→26→ReLU→26→ReLU的行动嵌入，加hidden→26的bias线性状态投影，再取点积）；新增状态投影权重/偏置零初始化，使初始logits逐值等于父代。总参数只比MLP少25个，但不含状态×行动的非线性交互隐藏层。"
+    }
+  },
+  "blocks": [
+    {
+      "id": "s0-a",
+      "slot": 0,
+      "replicate": "a",
+      "parent": "G3S-r0-L0",
+      "opponents": [
+        "G3T-r0-L1",
+        "G3T-r1-L2",
+        "G3T-r0-L2"
+      ],
+      "seed": 20264001
+    },
+    {
+      "id": "s0-b",
+      "slot": 0,
+      "replicate": "b",
+      "parent": "G3S-r0-L0",
+      "opponents": [
+        "G3T-r0-L1",
+        "G3T-r1-L2",
+        "G3T-r0-L2"
+      ],
+      "seed": 20264002
+    },
+    {
+      "id": "s1-a",
+      "slot": 1,
+      "replicate": "a",
+      "parent": "G3T-r1-L1",
+      "opponents": [
+        "G3T-r0-L2",
+        "G3T-r1-L2",
+        "G3T-r1-L3"
+      ],
+      "seed": 20264003
+    },
+    {
+      "id": "s1-b",
+      "slot": 1,
+      "replicate": "b",
+      "parent": "G3T-r1-L1",
+      "opponents": [
+        "G3T-r0-L2",
+        "G3T-r1-L2",
+        "G3T-r1-L3"
+      ],
+      "seed": 20264004
+    }
+  ],
+  "runs": [
+    {
+      "id": "ascore-s0-a-mlp",
+      "name": "ascore-s0-a-mlp",
+      "block": "s0-a",
+      "arm": "mlp",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/ascore-s0-a-mlp"
+    },
+    {
+      "id": "ascore-s0-a-capacity",
+      "name": "ascore-s0-a-capacity",
+      "block": "s0-a",
+      "arm": "capacity",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/ascore-s0-a-capacity"
+    },
+    {
+      "id": "ascore-s0-b-mlp",
+      "name": "ascore-s0-b-mlp",
+      "block": "s0-b",
+      "arm": "mlp",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/ascore-s0-b-mlp"
+    },
+    {
+      "id": "ascore-s0-b-capacity",
+      "name": "ascore-s0-b-capacity",
+      "block": "s0-b",
+      "arm": "capacity",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/ascore-s0-b-capacity"
+    },
+    {
+      "id": "ascore-s1-a-mlp",
+      "name": "ascore-s1-a-mlp",
+      "block": "s1-a",
+      "arm": "mlp",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/ascore-s1-a-mlp"
+    },
+    {
+      "id": "ascore-s1-a-capacity",
+      "name": "ascore-s1-a-capacity",
+      "block": "s1-a",
+      "arm": "capacity",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/ascore-s1-a-capacity"
+    },
+    {
+      "id": "ascore-s1-b-mlp",
+      "name": "ascore-s1-b-mlp",
+      "block": "s1-b",
+      "arm": "mlp",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/ascore-s1-b-mlp"
+    },
+    {
+      "id": "ascore-s1-b-capacity",
+      "name": "ascore-s1-b-capacity",
+      "block": "s1-b",
+      "arm": "capacity",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/ascore-s1-b-capacity"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "ascore-s0-a-mlp",
+      "block": "s0-a",
+      "arm": "mlp",
+      "parent": "G3S-r0-L0",
+      "run": "ascore-s0-a-mlp",
+      "checkpoint": "latest.pt",
+      "cumulative_games": 4608
+    },
+    {
+      "id": "ascore-s0-a-capacity",
+      "block": "s0-a",
+      "arm": "capacity",
+      "parent": "G3S-r0-L0",
+      "run": "ascore-s0-a-capacity",
+      "checkpoint": "latest.pt",
+      "cumulative_games": 4608
+    },
+    {
+      "id": "ascore-s0-b-mlp",
+      "block": "s0-b",
+      "arm": "mlp",
+      "parent": "G3S-r0-L0",
+      "run": "ascore-s0-b-mlp",
+      "checkpoint": "latest.pt",
+      "cumulative_games": 4608
+    },
+    {
+      "id": "ascore-s0-b-capacity",
+      "block": "s0-b",
+      "arm": "capacity",
+      "parent": "G3S-r0-L0",
+      "run": "ascore-s0-b-capacity",
+      "checkpoint": "latest.pt",
+      "cumulative_games": 4608
+    },
+    {
+      "id": "ascore-s1-a-mlp",
+      "block": "s1-a",
+      "arm": "mlp",
+      "parent": "G3T-r1-L1",
+      "run": "ascore-s1-a-mlp",
+      "checkpoint": "latest.pt",
+      "cumulative_games": 4608
+    },
+    {
+      "id": "ascore-s1-a-capacity",
+      "block": "s1-a",
+      "arm": "capacity",
+      "parent": "G3T-r1-L1",
+      "run": "ascore-s1-a-capacity",
+      "checkpoint": "latest.pt",
+      "cumulative_games": 4608
+    },
+    {
+      "id": "ascore-s1-b-mlp",
+      "block": "s1-b",
+      "arm": "mlp",
+      "parent": "G3T-r1-L1",
+      "run": "ascore-s1-b-mlp",
+      "checkpoint": "latest.pt",
+      "cumulative_games": 4608
+    },
+    {
+      "id": "ascore-s1-b-capacity",
+      "block": "s1-b",
+      "arm": "capacity",
+      "parent": "G3T-r1-L1",
+      "run": "ascore-s1-b-capacity",
+      "checkpoint": "latest.pt",
+      "cumulative_games": 4608
+    }
+  ],
+  "training_totals": {
+    "runs": 8,
+    "blocks": 4,
+    "arm_runs": {
+      "mlp": 4,
+      "capacity": 4
+    },
+    "candidates": 8,
+    "total_training_games": 36864,
+    "mlp_games": 18432,
+    "capacity_games": 18432,
+    "parallel_plan": "AutoDL 32核CPU；每run workers=8 threads=2，最多两run并发；本机不做正式训练。"
+  },
+  "diagnostics": {
+    "initial_equivalence": "升级后首次前向的logits/value必须与父代逐值相同；原父参数保持相同顺序与形状，新参数追加在末尾。",
+    "parameter_budget": "MLP新增8,449个参数（4个张量），低秩容量对照新增8,424个（5个张量），总计690,754 vs 690,729；差25（<0.004%）。",
+    "training_log": "每轮记录rollout/update指标与elapsed；审计检查每run 96条日志、4,608局、144互异权重中8个最终候选，参数哈希、父/对手哈希、结构配置。",
+    "training_health": "非有限、运行失败、日志/哈希不一致或初始化不等价须标记失败；不按训练回报、熵或训练损失挑权重。",
+    "primary_decision_source": "仅用预登记固定开发面板的配对终局结果判读。"
+  },
+  "weights": {
+    "G3S-r0-L0": {
+      "local_path": "weights/full/G3S-r0-L0.pt",
+      "sha256": "f7a23950991b1130b42f5a3103e9dc413e09e8b0238a5d7cefbd2f1795c39a57"
+    },
+    "G3T-r0-L1": {
+      "local_path": "weights/model-only/G3T-r0-L1.pt",
+      "sha256": "883e61e0fa3ed9dcb1152850ed0b9636684c32e18bfb70831b5e21f43078eccf",
+      "model_only_original_sha256": "0fe3ef645d0a758394ca0cfb2b7593ee65f278508c47a619eb6feba4a97f51fa"
+    },
+    "G3T-r0-L2": {
+      "local_path": "weights/model-only/G3T-r0-L2.pt",
+      "sha256": "51a09d27b7381b57f309cae3711516d2b3e8e0a8bd6fcd390dc097088ac2b461",
+      "model_only_original_sha256": "8315c14d64b1babfa6ba0ef00b01ae84fb43502ab0c7789d16660013a1173ff1"
+    },
+    "G3T-r1-L1": {
+      "local_path": "weights/full/G3T-r1-L1.pt",
+      "sha256": "1c70b55d32f851b1465e3b8306974f4041658421394754519f7b20f7f20e8569"
+    },
+    "G3T-r1-L2": {
+      "local_path": "weights/model-only/G3T-r1-L2.pt",
+      "sha256": "ac543ef9ac93075d0fa14320a224813a5d8526bd033a03ef2ca6f4c5e0ae242f",
+      "model_only_original_sha256": "82f19c23ceaa6c0f6c44fa712e16131304795548cf051997795514247a9d3a4e"
+    },
+    "G3T-r1-L3": {
+      "local_path": "weights/model-only/G3T-r1-L3.pt",
+      "sha256": "d8a1828efee40de28f1c909843921970b324594aa2f89ccb2c1618ff12799cfe",
+      "model_only_original_sha256": "80e35ece9ee2fcbcab63801fd8efbc27ae8542db7861e3f966643b2e8599e0f4"
+    },
+    "diverseleague-s1": {
+      "local_path": "weights/model-only/diverseleague-s1.pt",
+      "sha256": "6d761f88e37342604cc1fa2fe8e23a5a8a0813feda6ba8eaa8f288d5ab924ba5",
+      "model_only_original_sha256": "b92e1a36d82e23d8c70fbddb79c99da2208c519e48c8ec5b6183d5a81542ba5e"
+    },
+    "diverseleague-s2": {
+      "local_path": "weights/model-only/diverseleague-s2.pt",
+      "sha256": "fa0882026a47c7edeec2afd55ae5df49f0737ae79c2a4f6061773da70ef60978",
+      "model_only_original_sha256": "fe647235ff6a49eb33e2c1404f8def6bd03915fd7d04fd019afa671f8ed6bf2b"
+    },
+    "fromzero-v5-s1": {
+      "local_path": "weights/model-only/fromzero-v5-s1.pt",
+      "sha256": "ab2695a74ac81f441eb2aeef5b11112012b101f7b8572ef048c9ef310af3a77a",
+      "model_only_original_sha256": "06eb5a84124d3d8c927a78b500d05a1909727ae839f48b944e0a3455d651d06b"
+    },
+    "fromzero-v5-s2": {
+      "local_path": "weights/model-only/fromzero-v5-s2.pt",
+      "sha256": "d37058b147e0df836c67dbef08585958255d44fb7533dad02ffb5b1c8d8763fb",
+      "model_only_original_sha256": "8ada250cbfbc0dc19dff6e5a343b1d29ff80dcb46ffad3cfe399c309ed073878"
+    },
+    "ladder60": {
+      "local_path": "weights/model-only/ladder60.pt",
+      "sha256": "f67598558be0457e4b69bbfb9744dacf143b6c97b22bdd299e63dae511eb895c",
+      "model_only_original_sha256": "f6823dd69485e9c2b4d293b0f8f4cee32da99df5624d4fd3ae9c0099b86e9451"
+    },
+    "m2-v5-ppo": {
+      "local_path": "weights/model-only/m2-v5-ppo.pt",
+      "sha256": "bb7d22994759dc7ab3ceb9861292a94c89308a22cfd629a57d3fc0f2e5741aab",
+      "model_only_original_sha256": "fc74a24bbc28722b69d179e9ae612312a4da5b63c8264acab7423b63f4743647"
+    },
+    "r1-v5-balanced120": {
+      "local_path": "weights/model-only/r1-v5-balanced120.pt",
+      "sha256": "7f960ccc6884d443d2c405ef6a5916dbaa3e2d4b2535c628d1dd7836638518e2",
+      "model_only_original_sha256": "94b83272771a15b8716c6cf48f318b7b2a2c5797e526b678f5d12dbfd1c692af"
+    }
+  },
+  "evaluation": {
+    "protocol_kind": "r1-action-scoring-pilot-v1",
+    "kind": "old through-common-default paired contrast; identical concept to ADR-091 Q measurement; NOT direct same-table H2H",
+    "baseline_model": "r1-v5-balanced120",
+    "reference_models": [
+      "G3S-r0-L0",
+      "G3T-r1-L1"
+    ],
+    "opponent_models": [
+      "m2-v5-ppo",
+      "ladder60",
+      "diverseleague-s1",
+      "diverseleague-s2",
+      "fromzero-v5-s1",
+      "fromzero-v5-s2"
+    ],
+    "duel": {
+      "players": 2,
+      "games_per_event": 50,
+      "seed_prefix": "r1-action-scoring-pilot-v1-duel"
+    },
+    "mixed": {
+      "players": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "games_per_cell": 30,
+      "seed_prefix": "r1-action-scoring-pilot-v1-mixed"
+    },
+    "events": [
+      "none",
+      "big_coming",
+      "polarization",
+      "big_gone",
+      "windfall",
+      "palette",
+      "valuable_one",
+      "foresee",
+      "april_fool"
+    ],
+    "games_per_target": 4320,
+    "targets": 11,
+    "tasks": 132,
+    "total_games": 47520,
+    "note": "11个目标=默认模型、两强父代、8个新子代。六只外部对手和经默认配对尺沿用此前设置，但开发面板种子前缀为全新的r1-action-scoring-pilot-v1-*；只作机制/开发读数，不是独立确认，也不能据此直接晋级。"
+  },
+  "analysis_plan": {
+    "primary_metric": "同一配对块内，对每个候选-父代使用同一经默认配对尺的归一化名次分行差：先算 MLP相对父代，再减同块容量对照相对父代；等价于 MLP−容量对照。",
+    "primary_contrast": "mlp_minus_capacity",
+    "arms": [
+      "mlp",
+      "capacity"
+    ],
+    "blocks": [
+      "s0-a",
+      "s0-b",
+      "s1-a",
+      "s1-b"
+    ],
+    "domains": [
+      "pooled",
+      "duel",
+      "mixed"
+    ],
+    "reporting": [
+      "四块等权，合并/1v1/混合及逐块/逐父代/逐训练种子的点估计与逐行名义95%区间",
+      "分别报告MLP、容量对照各自相对其强父代的绝对增益与正向块数",
+      "同块逐块MLP−容量以及两臂相对父代的方向；不只看合并均值",
+      "不以旧架构GAE mc的历史数字作同块控制，因为训练种子不同；如引用只作背景"
+    ],
+    "promising_read": "MLP−容量对照：合并均值>0、1v1与混合两域均值均>0、合并逐行名义95%区间下界>0、且≥3/4块合并点估>0，记 replicated_positive_signal；否则 not_confirmed。该标签只是决定是否另行预登记对MLP本身的独立确认，不是晋级/切默认。",
+    "generator_restored": "即使结构对比信号为正，也须另立封存确认，验证MLP候选本身稳定超过各自强父代后，才谈生成器修复/晋级；本试点不自动进行。",
+    "what_if_negative": "若MLP未超容量对照，不把收益归因于非线性交互结构；若两臂均未超父代，不称生成器恢复。停止，不换种子/不延轮数/不叠改结构。",
+    "stop_rule": "固定8训练run/8最终候选/11目标/132任务/47,520局。不中途加种子、臂或轮数，不按训练曲线挑权重，不因结果改判据，不调PPO系数、学习率或容量；未通过不重抽、不自动进入下一实验。",
+    "cost_rule": "先用固定开发面板得出机制读数；没有可复现信号就不扩大为QD/多代或追加结构改造。"
+  },
+  "cpu_plan": "训练与评估使用当前已运行AutoDL 32核CPU实例；训练最多两run并发（每run 8 workers×2线程），评估32 workers×1线程；本机仅代码、测试、只读重算和轻量校验。",
+  "deployment_only": {
+    "note": "Public deployment mirror for the action-scoring pilot. Parent weights under weights/full include Adam so parent Adam can be inherited; evaluation-only/reference weights are model-only. Local research protocol paths were rewritten to these deployment files.",
+    "full_parents": [
+      "G3S-r0-L0",
+      "G3T-r1-L1"
+    ],
+    "model_only_original_hashes_retained": true
+  }
+}
