@@ -88,7 +88,7 @@
       "action_scoring": "rank_control",
       "interaction_hidden": 128,
       "capacity_rank": 26,
-      "added_parameter_tensors": 5,
+      "added_parameter_tensors": 6,
       "added_parameters": 8424,
       "total_parameters": 690729,
       "definition": "保留原32维双线性打分，额外加一条独立26维低秩双线性分支（39→26→ReLU→26→ReLU的行动嵌入，加hidden→26的bias线性状态投影，再取点积）；新增状态投影权重/偏置零初始化，使初始logits逐值等于父代。总参数只比MLP少25个，但不含状态×行动的非线性交互隐藏层。"

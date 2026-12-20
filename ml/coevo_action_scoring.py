@@ -40,7 +40,7 @@ EXPECTED_VARIANTS = {
         "action_scoring": "rank_control",
         "interaction_hidden": 128,
         "capacity_rank": 26,
-        "added_parameter_tensors": 5,
+        "added_parameter_tensors": 6,
         "added_parameters": 8424,
         "total_parameters": 690729,
     },
