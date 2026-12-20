@@ -1,0 +1,344 @@
+{
+  "protocol": "r1-generator-diagnostics-v1",
+  "status": "preregistered_read_only_diagnostics",
+  "recorded_date": "2026-12-20",
+  "purpose": "按 docs/r1-training-bottleneck-after-gae.md 的下一步，先只读检查 critic 校准和策略漂移；不训练、不调参、不晋级。",
+  "user_authorization": "用户 2026-12-20 确认“可以按照这个思路做，请你开始”，并询问是否需要 CPU 算力；授权范围是只读诊断与后续预登记，未授权开始新训练。",
+  "scope": {
+    "read_only": true,
+    "training": false,
+    "parameter_updates": false,
+    "promotion": false,
+    "default_change": false,
+    "qd_archive_change": false,
+    "automatic_training_after_diagnostics": false,
+    "confirmation_claim": false
+  },
+  "built_from": {
+    "review": "docs/r1-training-bottleneck-after-gae.md",
+    "gae_protocol": "experiments/r1-coevolution-gae-pilot-v1.json",
+    "generation_trace_protocol": "experiments/r1-coevolution-generation-trace-v1.json",
+    "existing_signal_v1": "checkpoints/r1/diagnostics/signal-v1/records.npz",
+    "existing_exam": "checkpoints/r1/diagnostics/coevolution-p0/benchmark/exam/exam-k16.npz"
+  },
+  "burn_in_baseline_already_run": {
+    "description": "在不新增对局的情况下，对已有 signal-v1 的 6,000 局/374,091 条决策重算 critic 校准与 GAE 目标校准。",
+    "script": "scripts/r1_generator_calibration.py",
+    "output": "checkpoints/r1/diagnostics/generator-readonly-v1/signal-v1-calibration.json",
+    "confirmed_findings_are_descriptive_only": true
+  },
+  "questions": [
+    "Q1: 在强父代及 GAE/MC 子代的旧价值预测上，按人数和阶段分层的 EV、偏差、RMSE、校准斜率是什么？",
+    "Q2: 以采样时旧价值重算的 GAE(lambda=0.95, gamma=1) 目标相比旧价值，是否更接近实际终局？是否存在按人数/阶段的系统偏差？",
+    "Q3: GAE 子代的价值校准是否比同块 MC 子代更差或偏差更大？（只按最终模型观测，不能还原训练中随时间变化的 old_value。）",
+    "Q4（探索性）: 已有 48 轮轨迹快照和 GAE/MC 子代相对父代的策略移动 TV/KL，是否与已冻结开发面板的相对父代质量差同向？"
+  ],
+  "weights": {
+    "G3S-r0-L0": {
+      "local_path": "weights/model-only/G3S-r0-L0.pt",
+      "sha256": "f89058ecb20aab66313e82dbc8f3864cad7f4c1129670259d891d0f19232c9a0",
+      "model_only_original_sha256": "f7a23950991b1130b42f5a3103e9dc413e09e8b0238a5d7cefbd2f1795c39a57"
+    },
+    "G3T-r0-L1": {
+      "local_path": "weights/model-only/G3T-r0-L1.pt",
+      "sha256": "883e61e0fa3ed9dcb1152850ed0b9636684c32e18bfb70831b5e21f43078eccf",
+      "model_only_original_sha256": "0fe3ef645d0a758394ca0cfb2b7593ee65f278508c47a619eb6feba4a97f51fa"
+    },
+    "G3T-r0-L2": {
+      "local_path": "weights/model-only/G3T-r0-L2.pt",
+      "sha256": "51a09d27b7381b57f309cae3711516d2b3e8e0a8bd6fcd390dc097088ac2b461",
+      "model_only_original_sha256": "8315c14d64b1babfa6ba0ef00b01ae84fb43502ab0c7789d16660013a1173ff1"
+    },
+    "G3T-r1-L1": {
+      "local_path": "weights/model-only/G3T-r1-L1.pt",
+      "sha256": "ebffff8055ef6cac1df8533b278699ac58d18324b64f48f3b76fc3d9d798d95b",
+      "model_only_original_sha256": "1c70b55d32f851b1465e3b8306974f4041658421394754519f7b20f7f20e8569"
+    },
+    "G3T-r1-L2": {
+      "local_path": "weights/model-only/G3T-r1-L2.pt",
+      "sha256": "ac543ef9ac93075d0fa14320a224813a5d8526bd033a03ef2ca6f4c5e0ae242f",
+      "model_only_original_sha256": "82f19c23ceaa6c0f6c44fa712e16131304795548cf051997795514247a9d3a4e"
+    },
+    "G3T-r1-L3": {
+      "local_path": "weights/model-only/G3T-r1-L3.pt",
+      "sha256": "d8a1828efee40de28f1c909843921970b324594aa2f89ccb2c1618ff12799cfe",
+      "model_only_original_sha256": "80e35ece9ee2fcbcab63801fd8efbc27ae8542db7861e3f966643b2e8599e0f4"
+    },
+    "gae-s0-a-gae": {
+      "local_path": "weights/model-only/gae-s0-a-gae.pt",
+      "sha256": "4de9c342fe2f6fafe4005419972754ec79903c7bcd4901c755a69545ad7c5b29",
+      "model_only_original_sha256": "83eb1329327b7e5160606ccf267212b29250c42a7f1d9e103dc78bf6b8b9c104"
+    },
+    "gae-s0-a-mc": {
+      "local_path": "weights/model-only/gae-s0-a-mc.pt",
+      "sha256": "ea67c0c0443c1a4af76f7692f2b85b4d2e55231c426377c7331897a0c84dd395",
+      "model_only_original_sha256": "21670216d2c0ffe5198a92f3d42e2f62b2a83b377efa52753b19e833ef212c39"
+    },
+    "gae-s0-b-gae": {
+      "local_path": "weights/model-only/gae-s0-b-gae.pt",
+      "sha256": "1c93bc289eecdea76a2e1d1434991bb7bba8d3e6c17fd2d136f470ac57cdb351",
+      "model_only_original_sha256": "732400658d76c48403fd2bf00e394cbe0f074dff2ff51bf1a5edf7fd4e15c12c"
+    },
+    "gae-s0-b-mc": {
+      "local_path": "weights/model-only/gae-s0-b-mc.pt",
+      "sha256": "130f2078381b0eabc00940d3f0fd8e3e681620a22901c6063db5614cc2b5ee81",
+      "model_only_original_sha256": "77eec8f008decf5cac652ef345279393b8eec6e1274b8cdcfe84c14c5514a67d"
+    },
+    "gae-s1-a-gae": {
+      "local_path": "weights/model-only/gae-s1-a-gae.pt",
+      "sha256": "198c004ee57cbf0495f177744c88a0f909996dac1914545419fd254668643ca8",
+      "model_only_original_sha256": "fc489045216b95d48b9dfe0b5df0674a32e0ab8f35a4f9bfb3057120eb1a9966"
+    },
+    "gae-s1-a-mc": {
+      "local_path": "weights/model-only/gae-s1-a-mc.pt",
+      "sha256": "5b196e6f97a4b82c793983d6283369fc22fface249a176e06a85eec22a8647d9",
+      "model_only_original_sha256": "a7b5ce1cca7d6b6d107eca2980090d71a48f524ab528769c6fcab44ba863a4be"
+    },
+    "gae-s1-b-gae": {
+      "local_path": "weights/model-only/gae-s1-b-gae.pt",
+      "sha256": "6644efb928e25479fac86ebe62ea74897563349b6d79e3b2a6589a2c00a9830a",
+      "model_only_original_sha256": "fb3744c17a6dae4e0925cd7de162addb426043ff443886f2bc6c44dadd8acbb0"
+    },
+    "gae-s1-b-mc": {
+      "local_path": "weights/model-only/gae-s1-b-mc.pt",
+      "sha256": "5c4fa61bd99ca4b0c437efed9f1bd1ed81d1deca456830cf960d1252411d9ec5",
+      "model_only_original_sha256": "4eb2e1366a349c3a3fafeeb2eab8c5ebdf6848d4255ac1b111ea43ad1f7584e2"
+    }
+  },
+  "gae_lambda_for_recompute": 0.95,
+  "gae_gamma_for_recompute": 1.0,
+  "critic_calibration": {
+    "targets": [
+      {
+        "id": "parent-G3S-r0-L0",
+        "role": "parent",
+        "model_ref": "G3S-r0-L0",
+        "opponent_refs": [
+          "G3T-r0-L1",
+          "G3T-r1-L2",
+          "G3T-r0-L2"
+        ],
+        "seed": 20265001
+      },
+      {
+        "id": "parent-G3T-r1-L1",
+        "role": "parent",
+        "model_ref": "G3T-r1-L1",
+        "opponent_refs": [
+          "G3T-r0-L2",
+          "G3T-r1-L2",
+          "G3T-r1-L3"
+        ],
+        "seed": 20265002
+      },
+      {
+        "id": "gae-s0-a-mc",
+        "role": "child",
+        "arm": "mc",
+        "block": "s0-a",
+        "parent_ref": "G3S-r0-L0",
+        "model_ref": "gae-s0-a-mc",
+        "opponent_refs": [
+          "G3T-r0-L1",
+          "G3T-r1-L2",
+          "G3T-r0-L2"
+        ],
+        "seed": 20265011
+      },
+      {
+        "id": "gae-s0-a-gae",
+        "role": "child",
+        "arm": "gae",
+        "block": "s0-a",
+        "parent_ref": "G3S-r0-L0",
+        "model_ref": "gae-s0-a-gae",
+        "opponent_refs": [
+          "G3T-r0-L1",
+          "G3T-r1-L2",
+          "G3T-r0-L2"
+        ],
+        "seed": 20265011
+      },
+      {
+        "id": "gae-s0-b-mc",
+        "role": "child",
+        "arm": "mc",
+        "block": "s0-b",
+        "parent_ref": "G3S-r0-L0",
+        "model_ref": "gae-s0-b-mc",
+        "opponent_refs": [
+          "G3T-r0-L1",
+          "G3T-r1-L2",
+          "G3T-r0-L2"
+        ],
+        "seed": 20265012
+      },
+      {
+        "id": "gae-s0-b-gae",
+        "role": "child",
+        "arm": "gae",
+        "block": "s0-b",
+        "parent_ref": "G3S-r0-L0",
+        "model_ref": "gae-s0-b-gae",
+        "opponent_refs": [
+          "G3T-r0-L1",
+          "G3T-r1-L2",
+          "G3T-r0-L2"
+        ],
+        "seed": 20265012
+      },
+      {
+        "id": "gae-s1-a-mc",
+        "role": "child",
+        "arm": "mc",
+        "block": "s1-a",
+        "parent_ref": "G3T-r1-L1",
+        "model_ref": "gae-s1-a-mc",
+        "opponent_refs": [
+          "G3T-r0-L2",
+          "G3T-r1-L2",
+          "G3T-r1-L3"
+        ],
+        "seed": 20265013
+      },
+      {
+        "id": "gae-s1-a-gae",
+        "role": "child",
+        "arm": "gae",
+        "block": "s1-a",
+        "parent_ref": "G3T-r1-L1",
+        "model_ref": "gae-s1-a-gae",
+        "opponent_refs": [
+          "G3T-r0-L2",
+          "G3T-r1-L2",
+          "G3T-r1-L3"
+        ],
+        "seed": 20265013
+      },
+      {
+        "id": "gae-s1-b-mc",
+        "role": "child",
+        "arm": "mc",
+        "block": "s1-b",
+        "parent_ref": "G3T-r1-L1",
+        "model_ref": "gae-s1-b-mc",
+        "opponent_refs": [
+          "G3T-r0-L2",
+          "G3T-r1-L2",
+          "G3T-r1-L3"
+        ],
+        "seed": 20265014
+      },
+      {
+        "id": "gae-s1-b-gae",
+        "role": "child",
+        "arm": "gae",
+        "block": "s1-b",
+        "parent_ref": "G3T-r1-L1",
+        "model_ref": "gae-s1-b-gae",
+        "opponent_refs": [
+          "G3T-r0-L2",
+          "G3T-r1-L2",
+          "G3T-r1-L3"
+        ],
+        "seed": 20265014
+      }
+    ],
+    "iterations": 24,
+    "games_per_iteration": 48,
+    "games_per_target": 1152,
+    "total_targets": 10,
+    "total_games": 11520,
+    "selfplay_fraction": 0.4,
+    "mixed_population_fraction": 0.6,
+    "temperature": 1.0,
+    "players": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "events": [
+      "none",
+      "big_coming",
+      "polarization",
+      "big_gone",
+      "windfall",
+      "palette",
+      "valuable_one",
+      "foresee",
+      "april_fool"
+    ],
+    "sampling_note": "按 GAE 试点同类采集：selfplay 全座位入样本；mixed_population 只有焦点学习座位入诊断记录；同一块的 mc/gae 用相同 seed，父代各自独立 seed。",
+    "metrics": [
+      "decisions",
+      "mean_actual",
+      "mean_prediction",
+      "bias_prediction_minus_actual",
+      "rmse",
+      "mae",
+      "actual_std",
+      "prediction_std",
+      "correlation",
+      "calibration_slope_actual_on_prediction",
+      "calibration_intercept",
+      "explained_variance"
+    ],
+    "slices": [
+      "player_count",
+      "phase",
+      "round_bucket",
+      "relative_decision_position",
+      "controller"
+    ],
+    "primary_report": "explained_variance, bias_prediction_minus_actual, rmse, calibration_slope; 报全部切片，不只挑显著或好看的组。",
+    "limitations": [
+      "只读；diagnostic_records 不改变采样动作、随机流或权重。",
+      "只观察最终模型和父代；GAE 训练中每轮的 old_value 未保存，不能直接复现在线旧价值校准。",
+      "终端 rank_score/100 的 EV/偏差是价值预测质量描述，不是策略质量或 GAE 有效性的证明。",
+      "所有结果只用已有开发面板语境解读，不称独立确认，不用于晋级。"
+    ]
+  },
+  "policy_drift_probe": {
+    "script": "scripts/r1_policy_drift_probe.py",
+    "output": "checkpoints/r1/diagnostics/generator-readonly-v1/policy-drift-probe.json",
+    "exam": "checkpoints/r1/diagnostics/coevolution-p0/benchmark/exam/exam-k16.npz",
+    "exam_rows": 1008,
+    "exam_source": "此前 P0 从 R1-L 默认模型驱动的 189 局中按 63 个单元各 16 条抽出的固定状态；不是父代训练分布。",
+    "trace_models": 24,
+    "gae_children": 8,
+    "metrics": [
+      "mean_tv",
+      "top1_disagreement_rate",
+      "mean_kl_parent_to_child"
+    ],
+    "quality_labels": "只读复制已冻结 trace-analysis/result-summary 的开发面板质量描述；本探针不新增质量对局。",
+    "scope": "探索性小样本相关，不作因果、晋级或独立确认；若与父代分布不同的固定考卷结论不稳，后续另行预登记。"
+  },
+  "analysis_plan": {
+    "critic_report_by_target": "每 target 的 calibration.json 与 summary.json；index.json 汇总。",
+    "mc_vs_gae": "同块两两比较 EV、偏差、RMSE、校准斜率；同时报父代数值和按人数的方向，未加多重比较校正。",
+    "signs_for_critic_bias_hypothesis": "若 GAE 子代较 MC 子代有一致更差的校准（尤其 2 人/早期）或 GAE 目标有系统偏差，则 critic 偏差假设得到支持；若不成立，或旧价值校准与 GAE 退步不对应，则不能把退步简单归因于 critic 偏差。",
+    "decision_boundary": "本轮只输出证据与下一候选判断；不修改 GAE 停止结论、不改默认/档案/质量门、不自动训练。"
+  },
+  "resource_plan": "只读采集约 11,520 局（10 targets × 24×48），使用 AutoDL 32 核 CPU、32 workers×1 thread、单模型单进程池；预计数分钟到十余分钟，不进行任何训练或更新。",
+  "stop_rule": "固定 10 targets/11,520 局一次性完成；不追加 target/种子/局数，不按好看的切片改变结论，不将探索性相关改称确认。完成后仅根据预登记问题写报告并决定是否需另一项预登记实验。",
+  "deployment_only": {
+    "note": "Public deployment mirror. 14 model-only checkpoints (optimizer state removed), tensor-identical to the original frozen checkpoints. Source protocol paths were local Windows paths; this copy points to weights/model-only/.",
+    "original_protocol": "experiments/r1-generator-diagnostics-v1.json in the local project (commit 66a3727)",
+    "weights_are_model_only": true,
+    "state_tensors_exact": true,
+    "private_or_unused_weights_removed": [
+      "diverseleague-s1",
+      "diverseleague-s2",
+      "fromzero-v5-s1",
+      "fromzero-v5-s2",
+      "ladder60",
+      "m2-v5-ppo",
+      "r1-v5-balanced120"
+    ]
+  }
+}

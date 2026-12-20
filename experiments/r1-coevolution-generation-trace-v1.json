@@ -1,0 +1,264 @@
+{
+  "protocol": "r1-coevolution-generation-trace-v1",
+  "status": "preregistered_before_new_training",
+  "recorded_date": "2026-12-20",
+  "purpose": "训练轨迹生成诊断：从两个强父代用原配方和新种子连续训练到48轮，在预定中间检查点用旧经共同默认配对尺测相对父代的变化，区分24轮前已见顶/24轮仍改进/变化不稳；不产生候选、不接入QD、不晋级。",
+  "user_authorization": "用户2026-12-20确认“可以继续下一步”，延续先校准测量再做小规模生成轨迹诊断的已确认方向；不自动开始后续QD换代、确认或训练。",
+  "scope": {
+    "training_for_diagnostic_only": true,
+    "qd_archive_change": false,
+    "promotion": false,
+    "default_change": false,
+    "new_offline_confirmation": false,
+    "direct_h2h_rejected_and_unused": true
+  },
+  "built_from": {
+    "qd_parent_state": "checkpoints/r1/experiments/coevolution-qd-archive-v2/state-g0.json",
+    "models_registry": "checkpoints/r1/experiments/coevolution-qd-archive-v2/models.json",
+    "prior_direct_calibration": "docs/r1-direct-calibration.md",
+    "note": "两固定槽父代和三对手沿用QD v2第一代的冻结配置；不沿用任何QD子代，不读档案或TV阈值来改本诊断。",
+    "state_sha256": "ae5a9ef526db7281cffbbab07df18008b8eb69ca59184273d5e3ac4a2b9f4311",
+    "models_registry_sha256": "acf1484a60c1e6cf75199e07ef790bee5af24f8a086864e2cea75b3c15b44163"
+  },
+  "parents": {
+    "0": "G3S-r0-L0",
+    "1": "G3T-r1-L1"
+  },
+  "slot_opponents": {
+    "0": [
+      "G3T-r0-L1",
+      "G3T-r1-L2",
+      "G3T-r0-L2"
+    ],
+    "1": [
+      "G3T-r0-L2",
+      "G3T-r1-L2",
+      "G3T-r1-L3"
+    ]
+  },
+  "runs": [
+    {
+      "id": "trace-s0-a",
+      "slot": 0,
+      "parent": "G3S-r0-L0",
+      "opponents": [
+        "G3T-r0-L1",
+        "G3T-r1-L2",
+        "G3T-r0-L2"
+      ],
+      "seed": 20262801
+    },
+    {
+      "id": "trace-s0-b",
+      "slot": 0,
+      "parent": "G3S-r0-L0",
+      "opponents": [
+        "G3T-r0-L1",
+        "G3T-r1-L2",
+        "G3T-r0-L2"
+      ],
+      "seed": 20262802
+    },
+    {
+      "id": "trace-s1-a",
+      "slot": 1,
+      "parent": "G3T-r1-L1",
+      "opponents": [
+        "G3T-r0-L2",
+        "G3T-r1-L2",
+        "G3T-r1-L3"
+      ],
+      "seed": 20262803
+    },
+    {
+      "id": "trace-s1-b",
+      "slot": 1,
+      "parent": "G3T-r1-L1",
+      "opponents": [
+        "G3T-r0-L2",
+        "G3T-r1-L2",
+        "G3T-r1-L3"
+      ],
+      "seed": 20262804
+    }
+  ],
+  "training": {
+    "iterations": 48,
+    "games_per_iteration": 48,
+    "games_per_run": 2304,
+    "runs": 4,
+    "total_training_games": 9216,
+    "restore_parent_adam": true,
+    "feature_version": 5,
+    "input_dim": 2365,
+    "hidden_dim": 256,
+    "scenario_config": "unchanged from r1-coevolution-qd-archive-v2: PPO lr=0.0001, epochs3, minibatch256, temperature1.0, selfplay_fraction0.4, frozen three opponents, players2-8, all nine events, original returns/normalization and clipped PPO objective",
+    "runner_parallelism": "two runs concurrently per wave, each workers8 threads2 (same per-run compute configuration as QD v2); two waves slot0 then slot1; workers are sampling parallelism, not a recipe change",
+    "save_snapshots_local_iterations": [
+      8,
+      16,
+      24,
+      32,
+      40
+    ],
+    "final_checkpoint_local_iteration": 48,
+    "snapshot_format": "full model and restored-Adam optimizer state, metadata local_iterations and cumulative iteration; no early stopping, no selection based on training or eval result"
+  },
+  "evaluation": {
+    "protocol_kind": "r1-coevolution-generation-trace-v1",
+    "kind": "old through-common-default paired contrast, identical concept to ADR-091 Q measurement; NOT direct same-table H2H",
+    "fresh_seed_prefix": "r1-coevolution-generation-trace-v1",
+    "baseline": "default=r1-v5-balanced120",
+    "parents_as_reference_targets": [
+      "G3S-r0-L0",
+      "G3T-r1-L1"
+    ],
+    "snapshot_targets": [
+      "trace-s0-a-t08",
+      "trace-s0-a-t16",
+      "trace-s0-a-t24",
+      "trace-s0-a-t32",
+      "trace-s0-a-t40",
+      "trace-s0-a-t48",
+      "trace-s0-b-t08",
+      "trace-s0-b-t16",
+      "trace-s0-b-t24",
+      "trace-s0-b-t32",
+      "trace-s0-b-t40",
+      "trace-s0-b-t48",
+      "trace-s1-a-t08",
+      "trace-s1-a-t16",
+      "trace-s1-a-t24",
+      "trace-s1-a-t32",
+      "trace-s1-a-t40",
+      "trace-s1-a-t48",
+      "trace-s1-b-t08",
+      "trace-s1-b-t16",
+      "trace-s1-b-t24",
+      "trace-s1-b-t32",
+      "trace-s1-b-t40",
+      "trace-s1-b-t48"
+    ],
+    "timepoints": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48
+    ],
+    "early_times": [
+      8,
+      16
+    ],
+    "cutoff": 24,
+    "late_times": [
+      32,
+      40,
+      48
+    ],
+    "opponents": [
+      "m2-v5-ppo",
+      "ladder60",
+      "diverseleague-s1",
+      "diverseleague-s2",
+      "fromzero-v5-s1",
+      "fromzero-v5-s2"
+    ],
+    "duel": {
+      "players": 2,
+      "events": [
+        "none",
+        "big_coming",
+        "polarization",
+        "big_gone",
+        "windfall",
+        "palette",
+        "valuable_one",
+        "foresee",
+        "april_fool"
+      ],
+      "games_per_event": 50,
+      "games_per_target": 2700
+    },
+    "mixed": {
+      "players": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "events": [
+        "none",
+        "big_coming",
+        "polarization",
+        "big_gone",
+        "windfall",
+        "palette",
+        "valuable_one",
+        "foresee",
+        "april_fool"
+      ],
+      "games_per_cell": 30,
+      "games_per_target": 1620
+    },
+    "games_per_target": 4320,
+    "targets": 27,
+    "tasks": 324,
+    "total_games": 116640,
+    "all_fresh_seeds": true,
+    "sample_scale_note": "每目标每域/总样本为QD v2旧质量评估的一半，但同一新面板同时有默认与两个父代参照；仍是开发诊断、名义区间不调多重，不作晋级确认。"
+  },
+  "analysis_plan": {
+    "primary_metric": "each snapshot minus its original parent, using (snapshot gain vs default)-(parent gain vs default) on identical seeds/opponents/seat pairs; normalized rank score points",
+    "primary_domain": "pooled duel+mixed (2700+1620=4320 paired rows per snapshot); duel/mixed also reported separately",
+    "curve": "per run and equal-weight across four runs: point estimates at local iterations8,16,24,32,40,48; per-row paired estimates and nominal95% normal intervals",
+    "predeclared_changes": {
+      "early_gain_to_cutoff": "Delta_24 - mean(Delta_8, Delta_16); positive means rose into cutoff, negative means performance fell from early mean to cutoff",
+      "post_cutoff_change": "mean(Delta_32, Delta_40, Delta_48) - Delta_24; positive means continued improvement after cutoff, negative means later average below cutoff",
+      "cutoff_vs_parent": "Delta_24",
+      "end_vs_parent": "Delta_48"
+    },
+    "four_run_label_rule": "positive: equal-weight pooled mean over four runs has nominal95% CI fully above0 and >=3/4 runs positive; negative: CI fully below0 and >=3/4 negative; otherwise unstable_or_flat. CI conditional on these four trained trajectories over evaluation rows, not a population-of-seeds test.",
+    "interpretation_goal": "报告曲线形状与四种变化读数，不设晋级/模型成功门槛；不以某个事后最高点宣称已学得更好，不挑快照入档。只要判定仍不稳，就如实保留不确定性。",
+    "training_logs": "all 48 rows/run: games/samples, per-iteration approximate-KL proxy/clip fraction/entropy/mean training return; phase summaries only descriptive because training return mixes changing tasks/opponents."
+  },
+  "stop_rule": "固定四条×48轮、仅快照时点[8,16,24,32,40]加最终48；训练后固定27目标/324任务/116,640局评估。不中途加种子/轮数/快照、不根据结果改判据、不自动晋级/切默认/QD换代。结果仅决定后续是否另立机制或另行预登记。",
+  "cpu_plan": "现有AutoDL 32核CPU。训练两波各两并发（每run8 workers×2线程）；评估32 workers×1线程。本机只做代码、单元测试、汇总和轻量格式检查，不在本机跑正式训练或长评估。",
+  "frozen_weights": {
+    "G3S-r0-L0": {
+      "sha256": "f7a23950991b1130b42f5a3103e9dc413e09e8b0238a5d7cefbd2f1795c39a57",
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/static/r0/g3/L0/latest.pt"
+    },
+    "G3T-r1-L1": {
+      "sha256": "1c70b55d32f851b1465e3b8306974f4041658421394754519f7b20f7f20e8569",
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L1/latest.pt"
+    },
+    "m2-v5-ppo": {
+      "sha256": "fc74a24bbc28722b69d179e9ae612312a4da5b63c8264acab7423b63f4743647",
+      "local_path": "checkpoints/m2/m2-v5-ppo-iter60.pt"
+    },
+    "ladder60": {
+      "sha256": "f6823dd69485e9c2b4d293b0f8f4cee32da99df5624d4fd3ae9c0099b86e9451",
+      "local_path": "checkpoints/r1/experiments/ladder60/latest.pt"
+    },
+    "diverseleague-s1": {
+      "sha256": "b92e1a36d82e23d8c70fbddb79c99da2208c519e48c8ec5b6183d5a81542ba5e",
+      "local_path": "checkpoints/r1/experiments/v5-diverseleague-s1/latest.pt"
+    },
+    "diverseleague-s2": {
+      "sha256": "fe647235ff6a49eb33e2c1404f8def6bd03915fd7d04fd019afa671f8ed6bf2b",
+      "local_path": "checkpoints/r1/experiments/v5-diverseleague-s2/latest.pt"
+    },
+    "fromzero-v5-s1": {
+      "sha256": "06eb5a84124d3d8c927a78b500d05a1909727ae839f48b944e0a3455d651d06b",
+      "local_path": "checkpoints/r1/experiments/r1k-fromzero-v5-s1/latest.pt"
+    },
+    "fromzero-v5-s2": {
+      "sha256": "8ada250cbfbc0dc19dff6e5a343b1d29ff80dcb46ffad3cfe399c309ed073878",
+      "local_path": "checkpoints/r1/experiments/r1k-fromzero-v5-s2/latest.pt"
+    }
+  }
+}

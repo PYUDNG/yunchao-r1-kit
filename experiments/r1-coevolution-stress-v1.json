@@ -1,0 +1,125 @@
+{
+  "protocol": "r1-coevolution-p1a-stress-v1",
+  "recorded_date": "2026-12-19",
+  "description": "只读多风格压力测试：四个P1a G3对现任，在六只外部冻结核对对手上分别进行1v1和3~8人混合桌配对评估。",
+  "baseline": {
+    "id": "default",
+    "name": "r1-v5-balanced120",
+    "path": "checkpoints/r1/experiments/balanced120/latest.pt",
+    "sha256": "94b83272771a15b8716c6cf48f318b7b2a2c5797e526b678f5d12dbfd1c692af"
+  },
+  "candidates": [
+    {
+      "id": "g3-L0",
+      "name": "r1-n-evo-g3-L0",
+      "path": "checkpoints/r1/experiments/coevolution-p1a/g3/L0/latest.pt",
+      "sha256": "e0cbba710cdd19a8a8ef4ca94fb3245072ab199b1c4f1e8aa113fa41e1fee5bb"
+    },
+    {
+      "id": "g3-L1",
+      "name": "r1-n-evo-g3-L1",
+      "path": "checkpoints/r1/experiments/coevolution-p1a/g3/L1/latest.pt",
+      "sha256": "0e0db1ab69e907f08562141a42fb7c495c912e5725444c515a5747d95d15d1e6"
+    },
+    {
+      "id": "g3-L2",
+      "name": "r1-n-evo-g3-L2",
+      "path": "checkpoints/r1/experiments/coevolution-p1a/g3/L2/latest.pt",
+      "sha256": "2671a8067f277572c2a4cbedddffbb7c5f242bf69a81ca57a1741d484f461c73"
+    },
+    {
+      "id": "g3-L3",
+      "name": "r1-n-evo-g3-L3",
+      "path": "checkpoints/r1/experiments/coevolution-p1a/g3/L3/latest.pt",
+      "sha256": "812b87ac490b83b951e41101771cbb4d255ea1680321b4f1d3aaf55eb3fbb2e7"
+    }
+  ],
+  "opponents": [
+    {
+      "id": "batch192-s1",
+      "name": "r1-v5-batch192-s1",
+      "path": "checkpoints/r1/experiments/v5-batch192-s1/latest.pt",
+      "sha256": "8a737f5d450f317398e3a0cec8adf094a8aa3e281638f9f9e51f8b22c1572edb",
+      "selection_role": "大样本PPO分支；两训练种子合并确认总体正向，但原合取门槛未通过"
+    },
+    {
+      "id": "strongpool120",
+      "name": "r1-v5-strongpool120",
+      "path": "checkpoints/r1/experiments/strongpool120/latest.pt",
+      "sha256": "84b34d2f6ab032ff0ce5e8e6ca00936570ca1b16e021531fa32cccd6d17cdd7e",
+      "selection_role": "强对手池分支；开发筛选未过，保留为独立行为来源而非宣称更强"
+    },
+    {
+      "id": "sharedcritic-control120",
+      "name": "r1-v5-sharedcritic-control120",
+      "path": "checkpoints/r1/experiments/decoupledcritic-control120/latest.pt",
+      "sha256": "15dfe9a01dd56ae2cd25c5ff6556a9fb80665ce8792b3af8d1a108e1a6461aed",
+      "selection_role": "共享critic同算力对照分支；初始阶段行为不同，作为独立行为来源"
+    },
+    {
+      "id": "hist60",
+      "name": "r1-v5-hist60",
+      "path": "checkpoints/r1/experiments/historical60/latest.pt",
+      "sha256": "037ca9e49e02065c4452660adf0703bd17ff31555fd35248e10d4170e4908aa0",
+      "selection_role": "较早的强度锚点；已进入后续训练池但未进入P1a训练"
+    },
+    {
+      "id": "m2-v5-ppo2",
+      "name": "m2-v5-ppo2",
+      "path": "checkpoints/m2/latest.pt",
+      "sha256": "15ef61036218ed036847f9fc2c9e9f81654ef7a9e3d76fbebeaaf66d3433596b",
+      "selection_role": "较早的正式默认模型；未进入P1a训练"
+    },
+    {
+      "id": "continue60",
+      "name": "r1-v5-continue60",
+      "path": "checkpoints/r1/experiments/continue60/latest.pt",
+      "sha256": "3a3d9cd3bc29466efd8908f333dfcf8c3784b1334d7f5813580a40597b8a02bf",
+      "selection_role": "较早的连续训练分支；未进入P1a训练"
+    }
+  ],
+  "duel": {
+    "players": 2,
+    "events": [
+      "none",
+      "big_coming",
+      "polarization",
+      "big_gone",
+      "windfall",
+      "palette",
+      "valuable_one",
+      "foresee",
+      "april_fool"
+    ],
+    "games_per_event": 100,
+    "seed_prefix": "r1-coevolution-stress-v1-duel"
+  },
+  "mixed": {
+    "players": [3, 4, 5, 6, 7, 8],
+    "events": [
+      "none",
+      "big_coming",
+      "polarization",
+      "big_gone",
+      "windfall",
+      "palette",
+      "valuable_one",
+      "foresee",
+      "april_fool"
+    ],
+    "games_per_cell": 60,
+    "seed_prefix": "r1-coevolution-stress-v1-mixed"
+  },
+  "analysis_plan": {
+    "independent_unit": "同一环境种子下候选与默认的两局配对差",
+    "primary_endpoints": [
+      "duel.overall.mean_paired_gain：六对手等权的两人局配对差",
+      "mixed.overall.mean_paired_gain：六个人数档等权的混合桌配对差"
+    ],
+    "interval": "各均值加减1.96倍样本标准误；名义95%描述性区间，未作四候选多重比较校正",
+    "broad_positive_rule": "duel与mixed总体区间下界均>0，且至少4/6对手、4/6人数档点估计为正",
+    "partial_positive_rule": "仅一个总体区间下界>0；不满足broad时的其他正向信号",
+    "negative_rule": "两者区间下界均不>0，记为未观察到正信号，不等于证明无效果",
+    "default_or_promotion": "不切换默认、不晋级；任何信号仅用于决定是否另行预登记因果对照训练"
+  }
+}

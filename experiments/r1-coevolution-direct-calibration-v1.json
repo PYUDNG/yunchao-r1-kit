@@ -1,0 +1,254 @@
+{
+  "protocol": "r1-coevolution-direct-calibration-v1",
+  "status": "preregistered_before_new_games",
+  "recorded_date": "2026-12-20",
+  "purpose": "只读测量校准：比较子代与父代同桌对局相对现有经共同默认配对对比的方差/成本与方向相容性；不训练、不晋级、不改档案或默认。",
+  "user_authorization": "用户于2026-12-20确认先执行直接同桌测量校准；不自动开始后续训练轨迹或QD换代。",
+  "scope": {
+    "training": false,
+    "weight_update": false,
+    "archive_change": false,
+    "default_change": false,
+    "promotion": false,
+    "sealed_confirmation": false
+  },
+  "built_from": {
+    "prior_protocol": "r1-coevolution-qd-archive-v2",
+    "prior_manifest": "experiments/r1-coevolution-qd-archive-v2.json",
+    "prior_evidence_root": "checkpoints/r1/experiments/coevolution-qd-archive-v2",
+    "prior_analysis_sha256": {
+      "analysis-g1.json": "e3d4d787d328e078251f3c92507d3c63c7a32a6c51c35b4014f9c69df940542e",
+      "analysis-g2.json": "8a7c371f9ca8a9fcdf9464aa97e4b1069653cacd1c95b9d072cb1012d058553b",
+      "analysis-g3.json": "8ddc3d80f99ea86c070c5d4016e1c220cda7eb508cb7c97fcbaa558207bebd6f"
+    },
+    "prior_comparator": "同代子代减现役精英，各自与共同默认同种子/同目标座位/同对手座位配对的逐局名次分差再相减；六对合并每对8640局",
+    "prior_result": "六对相对现役质量门0/6，档案仍12只；本校准不改变该结论。"
+  },
+  "pairs": [
+    {
+      "pair_id": "g1-s0",
+      "generation": 1,
+      "slot": 0,
+      "candidate": "qd2-g1-s0",
+      "parent": "G3S-r0-L0"
+    },
+    {
+      "pair_id": "g1-s1",
+      "generation": 1,
+      "slot": 1,
+      "candidate": "qd2-g1-s1",
+      "parent": "G3T-r1-L1"
+    },
+    {
+      "pair_id": "g2-s0",
+      "generation": 2,
+      "slot": 0,
+      "candidate": "qd2-g2-s0",
+      "parent": "G3S-r0-L0"
+    },
+    {
+      "pair_id": "g2-s1",
+      "generation": 2,
+      "slot": 1,
+      "candidate": "qd2-g2-s1",
+      "parent": "G3T-r1-L1"
+    },
+    {
+      "pair_id": "g3-s0",
+      "generation": 3,
+      "slot": 0,
+      "candidate": "qd2-g3-s0",
+      "parent": "G3S-r0-L0"
+    },
+    {
+      "pair_id": "g3-s1",
+      "generation": 3,
+      "slot": 1,
+      "candidate": "qd2-g3-s1",
+      "parent": "G3T-r1-L1"
+    }
+  ],
+  "models": [
+    {
+      "id": "qd2-g1-s0",
+      "name": "qd2-g1-s0",
+      "path": "checkpoints/r1/experiments/coevolution-qd-archive-v2/runs/g1/s0/latest.pt",
+      "sha256": "69ed9df92eff195a4fd83fe6c02186685776b1f808e82ff452c67ed86c1f9433",
+      "role": "generated child generation 1 slot 0"
+    },
+    {
+      "id": "G3S-r0-L0",
+      "name": "G3S-r0-L0",
+      "path": "checkpoints/r1/experiments/coevolution-p2a/runs/static/r0/g3/L0/latest.pt",
+      "sha256": "f7a23950991b1130b42f5a3103e9dc413e09e8b0238a5d7cefbd2f1795c39a57",
+      "role": "fixed incumbent 0"
+    },
+    {
+      "id": "qd2-g1-s1",
+      "name": "qd2-g1-s1",
+      "path": "checkpoints/r1/experiments/coevolution-qd-archive-v2/runs/g1/s1/latest.pt",
+      "sha256": "e0c8d9a7b7361df55214f791f800f78788826c4cdab197426910baa02dfacf90",
+      "role": "generated child generation 1 slot 1"
+    },
+    {
+      "id": "G3T-r1-L1",
+      "name": "G3T-r1-L1",
+      "path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L1/latest.pt",
+      "sha256": "1c70b55d32f851b1465e3b8306974f4041658421394754519f7b20f7f20e8569",
+      "role": "fixed incumbent 1"
+    },
+    {
+      "id": "qd2-g2-s0",
+      "name": "qd2-g2-s0",
+      "path": "checkpoints/r1/experiments/coevolution-qd-archive-v2/runs/g2/s0/latest.pt",
+      "sha256": "d7947bb3c161e9be01661fd294777168139b77de5f5807bde32a616a049572e1",
+      "role": "generated child generation 2 slot 0"
+    },
+    {
+      "id": "qd2-g2-s1",
+      "name": "qd2-g2-s1",
+      "path": "checkpoints/r1/experiments/coevolution-qd-archive-v2/runs/g2/s1/latest.pt",
+      "sha256": "16c8617b2e03923aea3268e16d3dd3ea94ecfe8225756a8f3c85acbdbeacdd68",
+      "role": "generated child generation 2 slot 1"
+    },
+    {
+      "id": "qd2-g3-s0",
+      "name": "qd2-g3-s0",
+      "path": "checkpoints/r1/experiments/coevolution-qd-archive-v2/runs/g3/s0/latest.pt",
+      "sha256": "26ca5313ac3a6989fac324a2c8e218e0b956758184e8ac3c9e57915c150dbb5b",
+      "role": "generated child generation 3 slot 0"
+    },
+    {
+      "id": "qd2-g3-s1",
+      "name": "qd2-g3-s1",
+      "path": "checkpoints/r1/experiments/coevolution-qd-archive-v2/runs/g3/s1/latest.pt",
+      "sha256": "eff34b63f8a5fad1884df064b8fc6df78a89353947738b44968360529a938bd8",
+      "role": "generated child generation 3 slot 1"
+    },
+    {
+      "id": "m2-v5-ppo",
+      "name": "m2-v5-ppo",
+      "path": "checkpoints/m2/m2-v5-ppo-iter60.pt",
+      "sha256": "fc74a24bbc28722b69d179e9ae612312a4da5b63c8264acab7423b63f4743647"
+    },
+    {
+      "id": "ladder60",
+      "name": "r1-v5-ladder60",
+      "path": "checkpoints/r1/experiments/ladder60/latest.pt",
+      "sha256": "f6823dd69485e9c2b4d293b0f8f4cee32da99df5624d4fd3ae9c0099b86e9451"
+    },
+    {
+      "id": "diverseleague-s1",
+      "name": "r1-v5-diverseleague-s1",
+      "path": "checkpoints/r1/experiments/v5-diverseleague-s1/latest.pt",
+      "sha256": "b92e1a36d82e23d8c70fbddb79c99da2208c519e48c8ec5b6183d5a81542ba5e"
+    },
+    {
+      "id": "diverseleague-s2",
+      "name": "r1-v5-diverseleague-s2",
+      "path": "checkpoints/r1/experiments/v5-diverseleague-s2/latest.pt",
+      "sha256": "fe647235ff6a49eb33e2c1404f8def6bd03915fd7d04fd019afa671f8ed6bf2b"
+    },
+    {
+      "id": "fromzero-v5-s1",
+      "name": "r1k-fromzero-v5-s1",
+      "path": "checkpoints/r1/experiments/r1k-fromzero-v5-s1/latest.pt",
+      "sha256": "06eb5a84124d3d8c927a78b500d05a1909727ae839f48b944e0a3455d651d06b"
+    },
+    {
+      "id": "fromzero-v5-s2",
+      "name": "r1k-fromzero-v5-s2",
+      "path": "checkpoints/r1/experiments/r1k-fromzero-v5-s2/latest.pt",
+      "sha256": "8ada250cbfbc0dc19dff6e5a343b1d29ff80dcb46ffad3cfe399c309ed073878"
+    }
+  ],
+  "opponents": [
+    "m2-v5-ppo",
+    "ladder60",
+    "diverseleague-s1",
+    "diverseleague-s2",
+    "fromzero-v5-s1",
+    "fromzero-v5-s2"
+  ],
+  "duel": {
+    "mode": "direct_duel",
+    "players": 2,
+    "events": [
+      "none",
+      "big_coming",
+      "polarization",
+      "big_gone",
+      "windfall",
+      "palette",
+      "valuable_one",
+      "foresee",
+      "april_fool"
+    ],
+    "base_pairs_per_event": 300,
+    "seed_prefix": "r1-coevolution-direct-calibration-v1"
+  },
+  "mixed": {
+    "mode": "direct_mixed",
+    "players": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "events": [
+      "none",
+      "big_coming",
+      "polarization",
+      "big_gone",
+      "windfall",
+      "palette",
+      "valuable_one",
+      "foresee",
+      "april_fool"
+    ],
+    "base_pairs_per_cell": 30,
+    "fillers": "protocol.opponents six frozen external opponents only",
+    "seat_plan": "stable RNG permutes player seats; candidate and parent occupy the first two permuted seats, the remaining seats receive shuffled cycles of six opponents; orientation 1 swaps only candidate and parent at the same seed and fillers",
+    "seed_prefix": "r1-coevolution-direct-calibration-v1"
+  },
+  "expected": {
+    "tasks": 90,
+    "base_pairs_per_pair": 4320,
+    "games_per_pair": {
+      "duel": 5400,
+      "mixed": 3240,
+      "pooled": 8640
+    },
+    "total_games": 51840,
+    "new_model_weights": false,
+    "repeats_identical": false
+  },
+  "seed_plan": {
+    "environment_pairing": "每个基础种子恰有两局：orientation 0与1使用同一引擎seed、同事件/人数/填充对手；两局仅子代和父代互换座位。无换座对重复，不跨对复用引擎seed。",
+    "duel": "每个父子对×九事件×300基础种子×2朝向=5400局；按repeat奇偶以外显式orientation字段换座，自然平衡座位。",
+    "mixed": "每个父子对×六人数档×九事件×30基础种子×2朝向=3240局；基础座位与填充由稳定RNG按seed生成，朝向互换两焦点座位。",
+    "freshness": "新前缀r1-coevolution-direct-calibration-v1，不复用旧QD档案v2评估种子。"
+  },
+  "analysis_plan": {
+    "primary_outcome": "same-game candidate_normalized_score minus parent_normalized_score; positive means child scores higher in the same game",
+    "primary_analysis_unit": "each independent base seed contributes the mean of its two seat-swapped differences; one pair mean per base seed; paired SD over base seeds; two-sided nominal95% normal interval",
+    "domains": [
+      "duel",
+      "mixed"
+    ],
+    "variance_comparator": "at equal total evaluated games, R=2*Var(direct orientation-pair mean)/Var(old child-minus-parent paired difference per game); direct uses 2 games per base seed while old comparator used8640 per pair; R<1 means direct smaller variance",
+    "efficiency_criterion": "预登记效率判据（仅帮助选择诊断尺，不是模型或晋级门槛）：每个域六对R的几何均值<=0.64（等价标准误降低至少20%，或等精度约少36%对局），且该域至少5/6对R<1。两域各自判定；只在一个域通过则只认该域。",
+    "direction_consistency": {
+      "status": "descriptive_only",
+      "method": "six pair-level point estimates old vs direct: sign agreement, Pearson r and Spearman rho per domain; no binary pass and no equivalence test because old replacement-table estimand and direct co-table estimand need not equal",
+      "caution": "n=6且旧估计有不确定性；方向相容不能证明两桌型同效应"
+    },
+    "multiplicity": "nominal intervals, no multiple-comparison adjustment, no significance gate, no candidate declared better/worse or promoted from this calibration",
+    "formal_gate": "unchanged r1-coevolution-qd-archive-v2 quality and novelty rules; direct table contrast never replaces formal quality gate",
+    "report": "per pair/domain old-vs-direct means, SD, SE, MDE80, R; geometric mean R and improved pair count; orientation0/1 means; cost/wall clock; audit pass and weight hashes"
+  },
+  "stop_rule": "仅执行本轮预登记90任务/51,840局，不追加种子/对局或改判据。结果只决定是否把直接同桌作为后续诊断尺；不自动开始轨迹训练、不晋级、不切默认。若效率判据未过，保留旧尺并把方差结果带入下一步设计。",
+  "cpu_plan": "AutoDL现有32核CPU实例，云端workers=32、每任务threads=1；本地仅实现/测试/汇总，不跑正式对局。"
+}

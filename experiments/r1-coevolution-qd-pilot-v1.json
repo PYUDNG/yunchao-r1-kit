@@ -1,0 +1,114 @@
+{
+  "protocol": "r1-coevolution-qd-pilot-v1",
+  "status": "preregistered_before_new_training",
+  "purpose": "development-generation feasibility pilot; not promotion or sealed confirmation",
+  "inputs": {
+    "audit_summary": "checkpoints\\r1\\diagnostics\\coevolution-qd-audit-v1\\audit-summary.json",
+    "behavior": "checkpoints\\r1\\diagnostics\\coevolution-qd-audit-v1\\behavior.json",
+    "frozen_summary": "checkpoints\\r1\\experiments\\coevolution-p2a\\confirm-v1\\summary.json"
+  },
+  "initial_archive": [
+    "G3S-r0-L0",
+    "G3S-r0-L1",
+    "G3S-r0-L2",
+    "G3S-r0-L3",
+    "G3S-r1-L3",
+    "G3T-r0-L1",
+    "G3T-r0-L2",
+    "G3T-r0-L3",
+    "G3T-r1-L0",
+    "G3T-r1-L1",
+    "G3T-r1-L2",
+    "G3T-r1-L3"
+  ],
+  "initial_slots": [
+    {
+      "slot": 0,
+      "parent": "G3S-r0-L0",
+      "opponents": [
+        "G3T-r0-L1",
+        "G3T-r1-L2",
+        "G3T-r0-L2"
+      ]
+    },
+    {
+      "slot": 1,
+      "parent": "G3T-r1-L1",
+      "opponents": [
+        "G3T-r0-L2",
+        "G3T-r1-L2",
+        "G3T-r1-L3"
+      ]
+    },
+    {
+      "slot": 2,
+      "parent": "G3S-r0-L2",
+      "opponents": [
+        "G3T-r0-L1",
+        "G3S-r0-L1",
+        "G3T-r1-L1"
+      ]
+    },
+    {
+      "slot": 3,
+      "parent": "G3T-r0-L3",
+      "opponents": [
+        "G3T-r0-L1",
+        "G3T-r1-L2",
+        "G3T-r1-L1"
+      ]
+    }
+  ],
+  "novelty_tv_threshold": 0.12,
+  "weights": {
+    "G3S-r0-L0": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/static/r0/g3/L0/latest.pt",
+      "sha256": "f7a23950991b1130b42f5a3103e9dc413e09e8b0238a5d7cefbd2f1795c39a57"
+    },
+    "G3S-r0-L1": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/static/r0/g3/L1/latest.pt",
+      "sha256": "fadf190c5de437a00d370772fec757f9615320c497ec5506ab10a3967394f42d"
+    },
+    "G3S-r0-L2": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/static/r0/g3/L2/latest.pt",
+      "sha256": "bdc25327b705ce6d946f8e560919dce819badf922786347a5b724bc7c6392669"
+    },
+    "G3S-r0-L3": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/static/r0/g3/L3/latest.pt",
+      "sha256": "fe7dbfc50cf8bc176ad2fccc418c3cfaef431885cf1b8cded799bdbe9f099dad"
+    },
+    "G3S-r1-L3": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/static/r1/g3/L3/latest.pt",
+      "sha256": "70f5883eb13ca76dc568a3c833cdd6e74297cff34164ff5b22b19caa6cd2d0db"
+    },
+    "G3T-r0-L1": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r0/g3/L1/latest.pt",
+      "sha256": "0fe3ef645d0a758394ca0cfb2b7593ee65f278508c47a619eb6feba4a97f51fa"
+    },
+    "G3T-r0-L2": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r0/g3/L2/latest.pt",
+      "sha256": "8315c14d64b1babfa6ba0ef00b01ae84fb43502ab0c7789d16660013a1173ff1"
+    },
+    "G3T-r0-L3": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r0/g3/L3/latest.pt",
+      "sha256": "9639e32e43a59fdb3a5d04fafcfa27e5e8e987d53f04ae2da9d7d2276b975ac6"
+    },
+    "G3T-r1-L0": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L0/latest.pt",
+      "sha256": "76cf55fba7ffb50373d2472a3a84ac0c5dff4ed35d86df340e62b2e7b1ac968c"
+    },
+    "G3T-r1-L1": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L1/latest.pt",
+      "sha256": "1c70b55d32f851b1465e3b8306974f4041658421394754519f7b20f7f20e8569"
+    },
+    "G3T-r1-L2": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L2/latest.pt",
+      "sha256": "82f19c23ceaa6c0f6c44fa712e16131304795548cf051997795514247a9d3a4e"
+    },
+    "G3T-r1-L3": {
+      "local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L3/latest.pt",
+      "sha256": "80e35ece9ee2fcbcab63801fd8efbc27ae8542db7861e3f966643b2e8599e0f4"
+    }
+  },
+  "rule": "A child is admitted to the archive only if its paired gain vs default is >0 in both duel and mixed on the new development evaluation AND its frozen-exam TV to every archive member before this generation is at least 0.12. If admitted, it becomes the lineage-slot parent for the next generation; otherwise the previous parent is retained. Opponents for the next generation are the three farthest active-archive members from that slot parent."
+}

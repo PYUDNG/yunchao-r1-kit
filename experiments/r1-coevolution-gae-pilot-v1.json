@@ -1,0 +1,187 @@
+{
+  "protocol": "r1-coevolution-gae-pilot-v1",
+  "status": "preregistered_before_new_training",
+  "recorded_date": "2026-12-20",
+  "purpose": "在相同强父代、冻结对手、训练种子和 4,608 局预算下，只把终局回报的信用分配换成 GAE(γ=1, λ=0.95)，检验 GAE 子代是否比同块旧法子代更能超过各自父代。",
+  "user_authorization": "用户2026-12-20确认先完成 GAE 预登记、本地实现和只读重算；同意需要时直接使用已开启云端实例，本轮准备阶段不需要云端，因此完成后关停实例。正式训练与评估尚未启动。",
+  "scope": {
+    "mechanism_pilot_only": true,
+    "promotion": false,
+    "default_change": false,
+    "qd_archive_change": false,
+    "independent_confirmation": false,
+    "uses_reused_development_opponents": true,
+    "automatic_next_experiment": false
+  },
+  "built_from": {
+    "scientific_review": "docs/r1-training-strategy-review.md",
+    "budget_protocol": "experiments/r1-coevolution-budget-pilot-v1.json",
+    "variance_audit": "docs/r1-coevo-signal-variance-audit.md",
+    "parents_and_opponents": "沿用预算试点的两强父代、四配对块及每块三只冻结对手。",
+    "control_note": "八个训练 run 全部新跑。预算试点的旧权只作外部参考，不充当本轮主对照。"
+  },
+  "hypothesis": {
+    "primary": "GAE 子代相对同块父代的提升，大于同父代同种子训练的旧法对照相对该父代的提升。",
+    "not_claimed": "只证实某个种子/父代更强的子代不等于证明生成器已修好；需另行预登记独立确认。",
+    "why_lambda_095": "此前价值预测只解释约15%~18%的终局波动。选偏高 λ 保留较多实际终局信息，同时减少远期整局结果对早先决策的影响；这是预设设计选择，不是已知最优调参。",
+    "why_not_nstep_arm": "固定步数回报是这个插值族中的离散特例；第一批只检验一个 GAE 设置，避免同轮多臂选择。"
+  },
+  "gae": {
+    "kind": "terminal_reward_gae",
+    "gamma": 1.0,
+    "lambda": 0.95,
+    "reward_scale": "沿用 legacy rank_score/100；不改奖励、不以人数重标定、不增稠密奖励。",
+    "sequence": "同一玩家、同一局的连续决策；不跨玩家、不跨局。",
+    "nonterminal_reward": 0.0,
+    "bootstrap": "使用采样时价值头给出的 old_value，更新轮内冻结；同一玩家下一次决策的 old_value 为下一状态。",
+    "terminal_anchor": "每名玩家最后一次决策之后接真实终局 rank_score/100；终局真实奖励封口，不启动下一局。",
+    "delta": "非终步 delta_t = gamma * V_old(s_{t+1}) - V_old(s_t)；最后一步 delta_T = R_terminal - V_old(s_T)。",
+    "advantage": "倒推 A_t = delta_t + gamma * lambda * A_{t+1}，最后一步 A_T = delta_T。",
+    "value_target": "G_t = A_t + V_old(s_t)，用于价值头的均方误差目标；目标不作为可导计算图回传。",
+    "policy_signal": "PPO 的政策项使用同一批 A_t；仍使用现有每次更新的全局优势标准化、裁剪、epochs、minibatch、价值损失权重、熵和梯度裁剪。",
+    "terminal_control": "旧法仍对同一玩家一局的所有决策使用同一个实际终局 R，A=R-old_value。除信用分配及其价值目标外均不改。",
+    "exact_identity_check": "在 gamma=1、lambda=1 时 GAE 路径必须在数值上恢复旧法；正式试点固定 lambda=0.95。",
+    "intermediate_rewards": "没有。"
+  },
+  "training": {
+    "feature_version": 5,
+    "input_dim": 2365,
+    "hidden_dim": 256,
+    "separate_value_encoder": false,
+    "restore_parent_adam": true,
+    "learning_rate": 0.0001,
+    "epochs": 3,
+    "minibatch": 256,
+    "temperature": 1.0,
+    "selfplay_fraction": 0.4,
+    "players": [2, 3, 4, 5, 6, 7, 8],
+    "events": ["none", "big_coming", "polarization", "big_gone", "windfall", "palette", "valuable_one", "foresee", "april_fool"],
+    "clip_ratio": 0.2,
+    "value_coef": 0.5,
+    "entropy_coef": 0.01,
+    "max_grad_norm": 0.5,
+    "iterations": 96,
+    "games_per_iteration": 48,
+    "games_per_run": 4608,
+    "arms": ["mc", "gae"],
+    "parameter_note": "不调学习率、PPO 系数、熵、网络、特征、对手、混合比例或终局奖励。唯一机制变量是信用分配：政策优势及相应的价值目标。"
+  },
+  "blocks": [
+    {
+      "id": "s0-a",
+      "slot": 0,
+      "replicate": "a",
+      "parent": "G3S-r0-L0",
+      "opponents": ["G3T-r0-L1", "G3T-r1-L2", "G3T-r0-L2"],
+      "seed": 20263001
+    },
+    {
+      "id": "s0-b",
+      "slot": 0,
+      "replicate": "b",
+      "parent": "G3S-r0-L0",
+      "opponents": ["G3T-r0-L1", "G3T-r1-L2", "G3T-r0-L2"],
+      "seed": 20263002
+    },
+    {
+      "id": "s1-a",
+      "slot": 1,
+      "replicate": "a",
+      "parent": "G3T-r1-L1",
+      "opponents": ["G3T-r0-L2", "G3T-r1-L2", "G3T-r1-L3"],
+      "seed": 20263003
+    },
+    {
+      "id": "s1-b",
+      "slot": 1,
+      "replicate": "b",
+      "parent": "G3T-r1-L1",
+      "opponents": ["G3T-r0-L2", "G3T-r1-L2", "G3T-r1-L3"],
+      "seed": 20263004
+    }
+  ],
+  "runs": [
+    {"id": "gae-s0-a-mc", "name": "gae-s0-a-mc", "block": "s0-a", "arm": "mc", "iterations": 96, "games_per_iteration": 48, "games_per_run": 4608, "output_rel": "runs/gae-s0-a-mc"},
+    {"id": "gae-s0-a-gae", "name": "gae-s0-a-gae", "block": "s0-a", "arm": "gae", "iterations": 96, "games_per_iteration": 48, "games_per_run": 4608, "output_rel": "runs/gae-s0-a-gae"},
+    {"id": "gae-s0-b-mc", "name": "gae-s0-b-mc", "block": "s0-b", "arm": "mc", "iterations": 96, "games_per_iteration": 48, "games_per_run": 4608, "output_rel": "runs/gae-s0-b-mc"},
+    {"id": "gae-s0-b-gae", "name": "gae-s0-b-gae", "block": "s0-b", "arm": "gae", "iterations": 96, "games_per_iteration": 48, "games_per_run": 4608, "output_rel": "runs/gae-s0-b-gae"},
+    {"id": "gae-s1-a-mc", "name": "gae-s1-a-mc", "block": "s1-a", "arm": "mc", "iterations": 96, "games_per_iteration": 48, "games_per_run": 4608, "output_rel": "runs/gae-s1-a-mc"},
+    {"id": "gae-s1-a-gae", "name": "gae-s1-a-gae", "block": "s1-a", "arm": "gae", "iterations": 96, "games_per_iteration": 48, "games_per_run": 4608, "output_rel": "runs/gae-s1-a-gae"},
+    {"id": "gae-s1-b-mc", "name": "gae-s1-b-mc", "block": "s1-b", "arm": "mc", "iterations": 96, "games_per_iteration": 48, "games_per_run": 4608, "output_rel": "runs/gae-s1-b-mc"},
+    {"id": "gae-s1-b-gae", "name": "gae-s1-b-gae", "block": "s1-b", "arm": "gae", "iterations": 96, "games_per_iteration": 48, "games_per_run": 4608, "output_rel": "runs/gae-s1-b-gae"}
+  ],
+  "candidates": [
+    {"id": "gae-s0-a-mc", "block": "s0-a", "arm": "mc", "parent": "G3S-r0-L0", "run": "gae-s0-a-mc", "checkpoint": "latest.pt", "cumulative_games": 4608},
+    {"id": "gae-s0-a-gae", "block": "s0-a", "arm": "gae", "parent": "G3S-r0-L0", "run": "gae-s0-a-gae", "checkpoint": "latest.pt", "cumulative_games": 4608},
+    {"id": "gae-s0-b-mc", "block": "s0-b", "arm": "mc", "parent": "G3S-r0-L0", "run": "gae-s0-b-mc", "checkpoint": "latest.pt", "cumulative_games": 4608},
+    {"id": "gae-s0-b-gae", "block": "s0-b", "arm": "gae", "parent": "G3S-r0-L0", "run": "gae-s0-b-gae", "checkpoint": "latest.pt", "cumulative_games": 4608},
+    {"id": "gae-s1-a-mc", "block": "s1-a", "arm": "mc", "parent": "G3T-r1-L1", "run": "gae-s1-a-mc", "checkpoint": "latest.pt", "cumulative_games": 4608},
+    {"id": "gae-s1-a-gae", "block": "s1-a", "arm": "gae", "parent": "G3T-r1-L1", "run": "gae-s1-a-gae", "checkpoint": "latest.pt", "cumulative_games": 4608},
+    {"id": "gae-s1-b-mc", "block": "s1-b", "arm": "mc", "parent": "G3T-r1-L1", "run": "gae-s1-b-mc", "checkpoint": "latest.pt", "cumulative_games": 4608},
+    {"id": "gae-s1-b-gae", "block": "s1-b", "arm": "gae", "parent": "G3T-r1-L1", "run": "gae-s1-b-gae", "checkpoint": "latest.pt", "cumulative_games": 4608}
+  ],
+  "training_totals": {
+    "runs": 8,
+    "blocks": 4,
+    "arm_runs": {"mc": 4, "gae": 4},
+    "candidates": 8,
+    "total_training_games": 36864,
+    "control_games": 18432,
+    "gae_games": 18432,
+    "parallel_plan": "AutoDL 32核CPU；每run workers=8 threads=2，最多两run并发；本机不做正式训练。"
+  },
+  "diagnostics": {
+    "training_log": "每轮记录实际 return_estimation、原始优势均值/标准差、价值目标均值、玩家—对局轨迹数及原始终局 mean_return；KL、裁剪、熵、价值损失按原日志保留。",
+    "training_health": "只作安全与解释：非有限值、运行失败或记录/哈希不一致须标记失败；不按训练回报、熵或训练损失挑选权重。",
+    "value_quality": "训练后另做只读价值审计时，在冻结局面集合上比较价值预测和真实终局名次，报告EV、偏差、MSE、斜率，并按玩家人数与阶段分层；不得用训练集value loss替代外部对局。",
+    "primary_decision_source": "仅用预登记固定开发面板的配对终局结果判读。",
+    "read_only_replay": "已有 signal-v1 的 GAE 重算只验证数值/分组和描述信号分布，不用于选择 lambda 或替代训练评估。"
+  },
+  "weights": {
+    "r1-v5-balanced120": {"local_path": "checkpoints/r1/experiments/balanced120/latest.pt", "sha256": "94b83272771a15b8716c6cf48f318b7b2a2c5797e526b678f5d12dbfd1c692af"},
+    "G3S-r0-L0": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/static/r0/g3/L0/latest.pt", "sha256": "f7a23950991b1130b42f5a3103e9dc413e09e8b0238a5d7cefbd2f1795c39a57"},
+    "G3T-r1-L1": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L1/latest.pt", "sha256": "1c70b55d32f851b1465e3b8306974f4041658421394754519f7b20f7f20e8569"},
+    "G3T-r0-L1": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r0/g3/L1/latest.pt", "sha256": "0fe3ef645d0a758394ca0cfb2b7593ee65f278508c47a619eb6feba4a97f51fa"},
+    "G3T-r0-L2": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r0/g3/L2/latest.pt", "sha256": "8315c14d64b1babfa6ba0ef00b01ae84fb43502ab0c7789d16660013a1173ff1"},
+    "G3T-r1-L2": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L2/latest.pt", "sha256": "82f19c23ceaa6c0f6c44fa712e16131304795548cf051997795514247a9d3a4e"},
+    "G3T-r1-L3": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L3/latest.pt", "sha256": "80e35ece9ee2fcbcab63801fd8efbc27ae8542db7861e3f966643b2e8599e0f4"},
+    "m2-v5-ppo": {"local_path": "checkpoints/m2/m2-v5-ppo-iter60.pt", "sha256": "fc74a24bbc28722b69d179e9ae612312a4da5b63c8264acab7423b63f4743647"},
+    "ladder60": {"local_path": "checkpoints/r1/experiments/ladder60/latest.pt", "sha256": "f6823dd69485e9c2b4d293b0f8f4cee32da99df5624d4fd3ae9c0099b86e9451"},
+    "diverseleague-s1": {"local_path": "checkpoints/r1/experiments/v5-diverseleague-s1/latest.pt", "sha256": "b92e1a36d82e23d8c70fbddb79c99da2208c519e48c8ec5b6183d5a81542ba5e"},
+    "diverseleague-s2": {"local_path": "checkpoints/r1/experiments/v5-diverseleague-s2/latest.pt", "sha256": "fe647235ff6a49eb33e2c1404f8def6bd03915fd7d04fd019afa671f8ed6bf2b"},
+    "fromzero-v5-s1": {"local_path": "checkpoints/r1/experiments/r1k-fromzero-v5-s1/latest.pt", "sha256": "06eb5a84124d3d8c927a78b500d05a1909727ae839f48b944e0a3455d651d06b"},
+    "fromzero-v5-s2": {"local_path": "checkpoints/r1/experiments/r1k-fromzero-v5-s2/latest.pt", "sha256": "8ada250cbfbc0dc19dff6e5a343b1d29ff80dcb46ffad3cfe399c309ed073878"}
+  },
+  "evaluation": {
+    "protocol_kind": "r1-coevolution-gae-pilot-v1",
+    "kind": "old through-common-default paired contrast; identical concept to ADR-091 Q measurement; NOT direct same-table H2H",
+    "baseline_model": "r1-v5-balanced120",
+    "reference_models": ["G3S-r0-L0", "G3T-r1-L1"],
+    "opponent_models": ["m2-v5-ppo", "ladder60", "diverseleague-s1", "diverseleague-s2", "fromzero-v5-s1", "fromzero-v5-s2"],
+    "duel": {"players": 2, "games_per_event": 50, "seed_prefix": "r1-coevolution-gae-pilot-v1-duel"},
+    "mixed": {"players": [3, 4, 5, 6, 7, 8], "games_per_cell": 30, "seed_prefix": "r1-coevolution-gae-pilot-v1-mixed"},
+    "events": ["none", "big_coming", "polarization", "big_gone", "windfall", "palette", "valuable_one", "foresee", "april_fool"],
+    "games_per_target": 4320,
+    "targets": 11,
+    "tasks": 132,
+    "total_games": 47520,
+    "note": "11个目标=默认、两父代、八个新子代。六只外部对手均已在先前审计/诊断中使用，本轮仅作开发机制读数，不是独立确认。"
+  },
+  "analysis_plan": {
+    "primary_metric": "同一配对块内，候选子代相对其父代的归一化名次分差（经共同默认配对）；再比较 GAE 子代与旧法对照子代，即 GAE子代−父代 减 对照子代−父代。",
+    "primary_contrast": "gae_minus_mc",
+    "domains": ["pooled", "duel", "mixed"],
+    "blocks": ["s0-a", "s0-b", "s1-a", "s1-b"],
+    "reporting": [
+      "四块等权，合并/1v1/混合及逐块/逐父代/逐训练种子结果",
+      "同时分别报告旧法子代相对父代、GAE子代相对父代的绝对增益",
+      "人数/事件分层、价值预测诊断、训练健康指标",
+      "六只旧对手的局限与主对比是否受单块驱动"
+    ],
+    "promising_read": "GAE 子代减同块旧法子代：合并均值>0、1v1与混合方向均>0、合并逐行名义95%区间下界>0且≥3/4块合并点估>0，记replicated_positive_signal；否则not_confirmed。该名称只用于决定是否另行预登记独立确认，不是模型质量门或晋级。",
+    "generator_restored": "须另行预登记的独立确认中，GAE 子代本身也稳定超过强父代；本试点不会自动晋级、切换默认或宣称生成器已修好。",
+    "stop_rule": "固定8训练run/8最终候选/11目标/132任务/47,520局。不中途加种子、臂或轮数，不按训练曲线挑权重，不因结果改判据，不调lambda、gamma、PPO系数；未通过不重抽、不自动进入下一实验。",
+    "cost_rule": "先用固定开发面板得出机制读数；没有可复现信号就不扩大为QD/多代或结构改造。"
+  },
+  "cpu_plan": "正式训练与评估使用AutoDL 32核CPU；训练最多两run并发，每run 8 workers×2线程，评估32 workers×1线程；本机仅代码、测试、只读重算和轻量校验。"
+}

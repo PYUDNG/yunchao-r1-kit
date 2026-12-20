@@ -1,0 +1,235 @@
+{
+  "protocol": "r1-coevolution-budget-pilot-v1",
+  "status": "preregistered_before_new_training",
+  "recorded_date": "2026-12-20",
+  "purpose": "检验共同演化子代相对强父代缺少可复现改进时，增加新鲜训练数据/更新次数是否为生成器瓶颈；在同一强父代、冻结对手、PPO配方下比较现有1,152局、同数据更多更新和同数据更少更大采样轮次。",
+  "user_authorization": "用户2026-12-20确认“可以按照这样的下一步顺序开始行动”并询问CPU资源；本轮先完成只读方差审计、预登记和本地代码准备。正式训练/评估仍需提供云端CPU实例。",
+  "scope": {
+    "generator_diagnostic_only": true,
+    "qd_archive_change": false,
+    "promotion": false,
+    "default_change": false,
+    "new_independent_confirmation": false,
+    "uses_reused_development_opponents": true,
+    "automatic_next_experiment": false
+  },
+  "built_from": {
+    "parents_and_opponents": "experiments/r1-coevolution-generation-trace-v1.json and checkpoints/r1/experiments/coevolution-qd-archive-v2/models.json",
+    "review": "docs/r1-training-strategy-review.md",
+    "signal_audit": "ml/coevo_signal_audit.py",
+    "note": "复用两固定强父代、原三对手与旧经默认配对尺；不沿用任何QD子代，不改TV阈值、质量门、回报、优化器或网络。"
+  },
+  "training": {
+    "feature_version": 5,
+    "input_dim": 2365,
+    "hidden_dim": 256,
+    "separate_value_encoder": false,
+    "restore_parent_adam": true,
+    "learning_rate": 0.0001,
+    "epochs": 3,
+    "minibatch": 256,
+    "temperature": 1.0,
+    "selfplay_fraction": 0.4,
+    "players": [2, 3, 4, 5, 6, 7, 8],
+    "events": ["none", "big_coming", "polarization", "big_gone", "windfall", "palette", "valuable_one", "foresee", "april_fool"],
+    "clip_ratio": 0.2,
+    "value_coef": 0.5,
+    "entropy_coef": 0.01,
+    "max_grad_norm": 0.5,
+    "return_mode": "legacy terminal raw rank_score/100 for every decision; advantages=return-old_value; global per-update normalization",
+    "parameter_note": "只改变每轮采样局数与训练轮数的剂量安排；minibatch、epochs、学习率、PPO目标、对手和返回均不变。大采样轮次臂每轮采1,152局后再做同样的3 epochs，总梯度步数近似相同；它检验采样批量/刷新频率而不是把minibatch从256改大。"
+  },
+  "blocks": [
+    {
+      "id": "s0-a",
+      "slot": 0,
+      "replicate": "a",
+      "parent": "G3S-r0-L0",
+      "opponents": ["G3T-r0-L1", "G3T-r1-L2", "G3T-r0-L2"],
+      "seed": 20262901
+    },
+    {
+      "id": "s0-b",
+      "slot": 0,
+      "replicate": "b",
+      "parent": "G3S-r0-L0",
+      "opponents": ["G3T-r0-L1", "G3T-r1-L2", "G3T-r0-L2"],
+      "seed": 20262902
+    },
+    {
+      "id": "s1-a",
+      "slot": 1,
+      "replicate": "a",
+      "parent": "G3T-r1-L1",
+      "opponents": ["G3T-r0-L2", "G3T-r1-L2", "G3T-r1-L3"],
+      "seed": 20262903
+    },
+    {
+      "id": "s1-b",
+      "slot": 1,
+      "replicate": "b",
+      "parent": "G3T-r1-L1",
+      "opponents": ["G3T-r0-L2", "G3T-r1-L2", "G3T-r1-L3"],
+      "seed": 20262904
+    }
+  ],
+  "runs": [
+    {
+      "id": "budget-s0-a-long96",
+      "block": "s0-a",
+      "name": "budget-s0-a-long96",
+      "kind": "long",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/budget-s0-a-long96",
+      "save_snapshots": [24, 96]
+    },
+    {
+      "id": "budget-s0-a-wide24",
+      "block": "s0-a",
+      "name": "budget-s0-a-wide24",
+      "kind": "wide",
+      "iterations": 24,
+      "games_per_iteration": 192,
+      "games_per_run": 4608,
+      "output_rel": "runs/budget-s0-a-wide24",
+      "save_snapshots": []
+    },
+    {
+      "id": "budget-s0-b-long96",
+      "block": "s0-b",
+      "name": "budget-s0-b-long96",
+      "kind": "long",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/budget-s0-b-long96",
+      "save_snapshots": [24, 96]
+    },
+    {
+      "id": "budget-s0-b-wide24",
+      "block": "s0-b",
+      "name": "budget-s0-b-wide24",
+      "kind": "wide",
+      "iterations": 24,
+      "games_per_iteration": 192,
+      "games_per_run": 4608,
+      "output_rel": "runs/budget-s0-b-wide24",
+      "save_snapshots": []
+    },
+    {
+      "id": "budget-s1-a-long96",
+      "block": "s1-a",
+      "name": "budget-s1-a-long96",
+      "kind": "long",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/budget-s1-a-long96",
+      "save_snapshots": [24, 96]
+    },
+    {
+      "id": "budget-s1-a-wide24",
+      "block": "s1-a",
+      "name": "budget-s1-a-wide24",
+      "kind": "wide",
+      "iterations": 24,
+      "games_per_iteration": 192,
+      "games_per_run": 4608,
+      "output_rel": "runs/budget-s1-a-wide24",
+      "save_snapshots": []
+    },
+    {
+      "id": "budget-s1-b-long96",
+      "block": "s1-b",
+      "name": "budget-s1-b-long96",
+      "kind": "long",
+      "iterations": 96,
+      "games_per_iteration": 48,
+      "games_per_run": 4608,
+      "output_rel": "runs/budget-s1-b-long96",
+      "save_snapshots": [24, 96]
+    },
+    {
+      "id": "budget-s1-b-wide24",
+      "block": "s1-b",
+      "name": "budget-s1-b-wide24",
+      "kind": "wide",
+      "iterations": 24,
+      "games_per_iteration": 192,
+      "games_per_run": 4608,
+      "output_rel": "runs/budget-s1-b-wide24",
+      "save_snapshots": []
+    }
+  ],
+  "candidates": [
+    {"id": "budget-s0-a-base24", "block": "s0-a", "arm": "baseline24", "parent": "G3S-r0-L0", "run": "budget-s0-a-long96", "checkpoint": "snapshots/iteration-000024.pt", "cumulative_games": 1152, "iterations": 24, "games_per_iteration": 48},
+    {"id": "budget-s0-a-long96", "block": "s0-a", "arm": "long96", "parent": "G3S-r0-L0", "run": "budget-s0-a-long96", "checkpoint": "latest.pt", "cumulative_games": 4608, "iterations": 96, "games_per_iteration": 48},
+    {"id": "budget-s0-a-wide24", "block": "s0-a", "arm": "wide24", "parent": "G3S-r0-L0", "run": "budget-s0-a-wide24", "checkpoint": "latest.pt", "cumulative_games": 4608, "iterations": 24, "games_per_iteration": 192},
+    {"id": "budget-s0-b-base24", "block": "s0-b", "arm": "baseline24", "parent": "G3S-r0-L0", "run": "budget-s0-b-long96", "checkpoint": "snapshots/iteration-000024.pt", "cumulative_games": 1152, "iterations": 24, "games_per_iteration": 48},
+    {"id": "budget-s0-b-long96", "block": "s0-b", "arm": "long96", "parent": "G3S-r0-L0", "run": "budget-s0-b-long96", "checkpoint": "latest.pt", "cumulative_games": 4608, "iterations": 96, "games_per_iteration": 48},
+    {"id": "budget-s0-b-wide24", "block": "s0-b", "arm": "wide24", "parent": "G3S-r0-L0", "run": "budget-s0-b-wide24", "checkpoint": "latest.pt", "cumulative_games": 4608, "iterations": 24, "games_per_iteration": 192},
+    {"id": "budget-s1-a-base24", "block": "s1-a", "arm": "baseline24", "parent": "G3T-r1-L1", "run": "budget-s1-a-long96", "checkpoint": "snapshots/iteration-000024.pt", "cumulative_games": 1152, "iterations": 24, "games_per_iteration": 48},
+    {"id": "budget-s1-a-long96", "block": "s1-a", "arm": "long96", "parent": "G3T-r1-L1", "run": "budget-s1-a-long96", "checkpoint": "latest.pt", "cumulative_games": 4608, "iterations": 96, "games_per_iteration": 48},
+    {"id": "budget-s1-a-wide24", "block": "s1-a", "arm": "wide24", "parent": "G3T-r1-L1", "run": "budget-s1-a-wide24", "checkpoint": "latest.pt", "cumulative_games": 4608, "iterations": 24, "games_per_iteration": 192},
+    {"id": "budget-s1-b-base24", "block": "s1-b", "arm": "baseline24", "parent": "G3T-r1-L1", "run": "budget-s1-b-long96", "checkpoint": "snapshots/iteration-000024.pt", "cumulative_games": 1152, "iterations": 24, "games_per_iteration": 48},
+    {"id": "budget-s1-b-long96", "block": "s1-b", "arm": "long96", "parent": "G3T-r1-L1", "run": "budget-s1-b-long96", "checkpoint": "latest.pt", "cumulative_games": 4608, "iterations": 96, "games_per_iteration": 48},
+    {"id": "budget-s1-b-wide24", "block": "s1-b", "arm": "wide24", "parent": "G3T-r1-L1", "run": "budget-s1-b-wide24", "checkpoint": "latest.pt", "cumulative_games": 4608, "iterations": 24, "games_per_iteration": 192}
+  ],
+  "training_totals": {
+    "runs": 8,
+    "blocks": 4,
+    "candidates": 12,
+    "total_training_games": 36864,
+    "long_games": 18432,
+    "wide_games": 18432,
+    "snapshot_files": 12,
+    "parallel_plan": "AutoDL 32核CPU；每run workers=8 threads=2，最多两run并发；不使用本机正式训练。"
+  },
+  "weights": {
+    "r1-v5-balanced120": {"local_path": "checkpoints/r1/experiments/balanced120/latest.pt", "sha256": "94b83272771a15b8716c6cf48f318b7b2a2c5797e526b678f5d12dbfd1c692af"},
+    "G3S-r0-L0": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/static/r0/g3/L0/latest.pt", "sha256": "f7a23950991b1130b42f5a3103e9dc413e09e8b0238a5d7cefbd2f1795c39a57"},
+    "G3T-r1-L1": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L1/latest.pt", "sha256": "1c70b55d32f851b1465e3b8306974f4041658421394754519f7b20f7f20e8569"},
+    "G3T-r0-L1": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r0/g3/L1/latest.pt", "sha256": "0fe3ef645d0a758394ca0cfb2b7593ee65f278508c47a619eb6feba4a97f51fa"},
+    "G3T-r0-L2": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r0/g3/L2/latest.pt", "sha256": "8315c14d64b1babfa6ba0ef00b01ae84fb43502ab0c7789d16660013a1173ff1"},
+    "G3T-r1-L2": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L2/latest.pt", "sha256": "82f19c23ceaa6c0f6c44fa712e16131304795548cf051997795514247a9d3a4e"},
+    "G3T-r1-L3": {"local_path": "checkpoints/r1/experiments/coevolution-p2a/runs/treatment/r1/g3/L3/latest.pt", "sha256": "80e35ece9ee2fcbcab63801fd8efbc27ae8542db7861e3f966643b2e8599e0f4"},
+    "m2-v5-ppo": {"local_path": "checkpoints/m2/m2-v5-ppo-iter60.pt", "sha256": "fc74a24bbc28722b69d179e9ae612312a4da5b63c8264acab7423b63f4743647"},
+    "ladder60": {"local_path": "checkpoints/r1/experiments/ladder60/latest.pt", "sha256": "f6823dd69485e9c2b4d293b0f8f4cee32da99df5624d4fd3ae9c0099b86e9451"},
+    "diverseleague-s1": {"local_path": "checkpoints/r1/experiments/v5-diverseleague-s1/latest.pt", "sha256": "b92e1a36d82e23d8c70fbddb79c99da2208c519e48c8ec5b6183d5a81542ba5e"},
+    "diverseleague-s2": {"local_path": "checkpoints/r1/experiments/v5-diverseleague-s2/latest.pt", "sha256": "fe647235ff6a49eb33e2c1404f8def6bd03915fd7d04fd019afa671f8ed6bf2b"},
+    "fromzero-v5-s1": {"local_path": "checkpoints/r1/experiments/r1k-fromzero-v5-s1/latest.pt", "sha256": "06eb5a84124d3d8c927a78b500d05a1909727ae839f48b944e0a3455d651d06b"},
+    "fromzero-v5-s2": {"local_path": "checkpoints/r1/experiments/r1k-fromzero-v5-s2/latest.pt", "sha256": "8ada250cbfbc0dc19dff6e5a343b1d29ff80dcb46ffad3cfe399c309ed073878"}
+  },
+  "evaluation": {
+    "protocol_kind": "r1-coevolution-budget-pilot-v1",
+    "kind": "old through-common-default paired contrast, identical concept to ADR-091 Q measurement; NOT direct same-table H2H",
+    "baseline_model": "r1-v5-balanced120",
+    "reference_models": ["G3S-r0-L0", "G3T-r1-L1"],
+    "opponent_models": ["m2-v5-ppo", "ladder60", "diverseleague-s1", "diverseleague-s2", "fromzero-v5-s1", "fromzero-v5-s2"],
+    "duel": {"players": 2, "games_per_event": 50, "seed_prefix": "r1-coevolution-budget-pilot-v1-duel"},
+    "mixed": {"players": [3, 4, 5, 6, 7, 8], "games_per_cell": 30, "seed_prefix": "r1-coevolution-budget-pilot-v1-mixed"},
+    "events": ["none", "big_coming", "polarization", "big_gone", "windfall", "palette", "valuable_one", "foresee", "april_fool"],
+    "games_per_target": 4320,
+    "targets": 15,
+    "tasks": 180,
+    "total_games": 64800,
+    "note": "六只外部对手在先前审计/诊断中已使用，因此本次只作开发性机制读数，不能称独立确认；新种子只避免与旧评估重复。"
+  },
+  "analysis_plan": {
+    "primary_metric": "each candidate minus its block parent: (candidate gain vs default) - (parent gain vs default) on identical seeds, opponents and focal seats; normalized rank-score points",
+    "domains": ["pooled", "duel", "mixed"],
+    "blocks": ["s0-a", "s0-b", "s1-a", "s1-b"],
+    "contrasts": {
+      "wide24_minus_base24": "同数据扩充下，每轮更大采样/更少轮次相对当前24×48的差值",
+      "long96_minus_base24": "同数据扩充下，更多更新轮次、仍每轮48局相对当前24×48的差值",
+      "wide24_minus_long96": "同为4,608局、近似相同总梯度步数时，两种采样刷新方式的直接差值"
+    },
+    "promising_read": "对每个相对base24的对比，若合并均值>0、duel与mixed均>0、合并逐行名义95%区间下界>0且≥3/4块的合并点估>0，记replicated_positive_signal；否则记not_confirmed。它只用于决定是否另预登记后续机制实验，不是模型质量门或晋级。wide24−long96只比较采样刷新方向，不把一个方向为正自动称为成功。",
+    "per_block": "四块等权；每块的合并均值为4,320行；同时报告逐run曲线、两种父代、训练种子、人数/事件/阶段分层。",
+    "stop_rule": "固定8个训练run、12个候选快照、15个评估目标和64,800局。不中途加种子/臂/轮数/快照，不按好看时点挑检查点，不因结果改判据，不自动晋级、切默认、动档案或开下一实验；结果只决定下一步另行预登记。",
+    "cost_rule": "先用固定开发面板给出机制读数；若未出现可复现信号，不扩大到QD代数或更多世代。"
+  },
+  "cpu_plan": "正式训练与评估使用AutoDL 32核CPU实例；训练最多两run并发，每run workers=8 threads=2，评估32 workers×1 thread；本机仅代码、测试、汇总和轻量格式检查。"
+}

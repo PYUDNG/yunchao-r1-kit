@@ -1,0 +1,118 @@
+{
+  "protocol": "r1-coevolution-p2a-v1",
+  "recorded_date": "2026-12-19",
+  "question": "在每个配对共享同一祖先、同一种子和同等训练预算的条件下，继续用同代冻结同伴作异质对手，是否比把这些同伴固定为原始G0更能提高对未见异质对手的广泛强度？",
+  "founders": [
+    {
+      "id": "L0",
+      "name": "r1-v5-balanced120",
+      "path": "checkpoints/r1/experiments/balanced120/latest.pt",
+      "sha256": "94b83272771a15b8716c6cf48f318b7b2a2c5797e526b678f5d12dbfd1c692af"
+    },
+    {
+      "id": "L1",
+      "name": "r1-v5-returnnorm120",
+      "path": "checkpoints/r1/experiments/returnnorm120/latest.pt",
+      "sha256": "e76a3c43d134ce72221ff6bdedda7840be2354cd4379d75c37ab6e4964740efb"
+    },
+    {
+      "id": "L2",
+      "name": "r1-v5-decoupledcritic120",
+      "path": "checkpoints/r1/experiments/decoupledcritic120/latest.pt",
+      "sha256": "2bc4455c390eb2069c7904b52d5c1901438189403b934f087fd874970ec7d8de"
+    },
+    {
+      "id": "L3",
+      "name": "r1-v5-batch192-s2",
+      "path": "checkpoints/r1/experiments/v5-batch192-s2/latest.pt",
+      "sha256": "173f1c9699d3ee9ac99e08c2a24d6be04185b32b7abdf538ad8ac0fab7510cd4"
+    }
+  ],
+  "training": {
+    "replicates": [0, 1],
+    "generations": [1, 2, 3],
+    "shared_generation": 1,
+    "seed_base": 20262000,
+    "seed_replicate_stride": 100,
+    "seed_lineage_stride": 10,
+    "seed_generation_stride": 1,
+    "iterations_per_generation": 24,
+    "games_per_iteration": 48,
+    "selfplay_fraction": 0.4,
+    "workers_per_lineage": 8,
+    "threads_per_lineage": 2,
+    "temperature": 1.0,
+    "learning_rate": 0.0001,
+    "epochs": 3,
+    "minibatch": 256
+  },
+  "arms": {
+    "treatment": "各代对局中，其余三个座位从同代其他三个谱系的冻结快照按混合桌循环填充；G3的同伴是对应重复种子的处理组G2快照。",
+    "static_control": "与处理组共享G1之后，G2和G3的其余三席始终固定为由同一组四个原始G0祖先的另外三只填充。"
+  },
+  "confirmation": {
+    "id": "r1-coevolution-p2a-confirm-v1",
+    "sealed": true,
+    "opened": false,
+    "note": "在训练完成并固定参测哈希之前不得运行；用于本题全新的独立确认，不能再用作调参或挑种子。",
+    "seed_prefix_duel": "r1-coevolution-p2a-confirm-v1-duel",
+    "seed_prefix_mixed": "r1-coevolution-p2a-confirm-v1-mixed",
+    "events": [
+      "none",
+      "big_coming",
+      "polarization",
+      "big_gone",
+      "windfall",
+      "palette",
+      "valuable_one",
+      "foresee",
+      "april_fool"
+    ],
+    "duel": {
+      "players": 2,
+      "games_per_event": 100
+    },
+    "mixed": {
+      "players": [3, 4, 5, 6, 7, 8],
+      "games_per_cell": 60
+    },
+    "opponents": [
+      {
+        "id": "m2-v5-ppo",
+        "name": "m2-v5-ppo",
+        "path": "checkpoints/m2/m2-v5-ppo-iter60.pt",
+        "sha256": "fc74a24bbc28722b69d179e9ae612312a4da5b63c8264acab7423b63f4743647"
+      },
+      {
+        "id": "ladder60",
+        "name": "r1-v5-ladder60",
+        "path": "checkpoints/r1/experiments/ladder60/latest.pt",
+        "sha256": "f6823dd69485e9c2b4d293b0f8f4cee32da99df5624d4fd3ae9c0099b86e9451"
+      },
+      {
+        "id": "diverseleague-s1",
+        "name": "r1-v5-diverseleague-s1",
+        "path": "checkpoints/r1/experiments/v5-diverseleague-s1/latest.pt",
+        "sha256": "b92e1a36d82e23d8c70fbddb79c99da2208c519e48c8ec5b6183d5a81542ba5e"
+      },
+      {
+        "id": "diverseleague-s2",
+        "name": "r1-v5-diverseleague-s2",
+        "path": "checkpoints/r1/experiments/v5-diverseleague-s2/latest.pt",
+        "sha256": "fe647235ff6a49eb33e2c1404f8def6bd03915fd7d04fd019afa671f8ed6bf2b"
+      },
+      {
+        "id": "fromzero-v5-s1",
+        "name": "r1k-fromzero-v5-s1",
+        "path": "checkpoints/r1/experiments/r1k-fromzero-v5-s1/latest.pt",
+        "sha256": "06eb5a84124d3d8c927a78b500d05a1909727ae839f48b944e0a3455d651d06b"
+      },
+      {
+        "id": "fromzero-v5-s2",
+        "name": "r1k-fromzero-v5-s2",
+        "path": "checkpoints/r1/experiments/r1k-fromzero-v5-s2/latest.pt",
+        "sha256": "8ada250cbfbc0dc19dff6e5a343b1d29ff80dcb46ffad3cfe399c309ed073878"
+      }
+    ]
+  }
+}
